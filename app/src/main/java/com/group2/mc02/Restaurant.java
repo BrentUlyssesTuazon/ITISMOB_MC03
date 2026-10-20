@@ -1,10 +1,9 @@
 package com.group2.mc02;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 public class Restaurant {
+
     private int id;
     private String name;
     private String cuisine;
@@ -14,15 +13,16 @@ public class Restaurant {
     private String operatingHours;
     private String priceLevel;
     private String locationAddress;
-    private String imageResName;
-    private List<MenuItem> menuItems;
+    private int imageId;
+    private ArrayList<MenuItem> menuItems;
+
     private boolean isFavorite;
     private boolean isReserved;
-    private float userRating;
+    private int userRating;
 
     public Restaurant(int id, String name, String cuisine, float rating, double distanceKm,
                       boolean isOpen, String operatingHours, String priceLevel,
-                      String locationAddress, String imageResName, List<MenuItem> menuItems) {
+                      String locationAddress, int imageId, ArrayList<MenuItem> menuItems) {
         this.id = id;
         this.name = name;
         this.cuisine = cuisine;
@@ -32,99 +32,55 @@ public class Restaurant {
         this.operatingHours = operatingHours;
         this.priceLevel = priceLevel;
         this.locationAddress = locationAddress;
-        this.imageResName = imageResName;
-        this.menuItems = menuItems != null ? menuItems : new ArrayList<>();
+        this.imageId = imageId;
+        this.menuItems = menuItems;
         this.isFavorite = false;
         this.isReserved = false;
-        this.userRating = 0.0f;
+        this.userRating = 0;
     }
 
     public int getId() {
         return id;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public String getCuisine() {
         return cuisine;
     }
 
-    public void setCuisine(String cuisine) {
-        this.cuisine = cuisine;
-    }
-
     public float getRating() {
         return rating;
-    }
-
-    public void setRating(float rating) {
-        this.rating = rating;
     }
 
     public double getDistanceKm() {
         return distanceKm;
     }
 
-    public void setDistanceKm(double distanceKm) {
-        this.distanceKm = distanceKm;
-    }
-
     public boolean isOpen() {
         return isOpen;
-    }
-
-    public void setOpen(boolean open) {
-        isOpen = open;
     }
 
     public String getOperatingHours() {
         return operatingHours;
     }
 
-    public void setOperatingHours(String operatingHours) {
-        this.operatingHours = operatingHours;
-    }
-
     public String getPriceLevel() {
         return priceLevel;
-    }
-
-    public void setPriceLevel(String priceLevel) {
-        this.priceLevel = priceLevel;
     }
 
     public String getLocationAddress() {
         return locationAddress;
     }
 
-    public void setLocationAddress(String locationAddress) {
-        this.locationAddress = locationAddress;
+    public int getImageId() {
+        return imageId;
     }
 
-    public String getImageResName() {
-        return imageResName;
-    }
-
-    public void setImageResName(String imageResName) {
-        this.imageResName = imageResName;
-    }
-
-    public List<MenuItem> getMenuItems() {
+    public ArrayList<MenuItem> getMenuItems() {
         return menuItems;
-    }
-
-    public void setMenuItems(List<MenuItem> menuItems) {
-        this.menuItems = menuItems;
     }
 
     public boolean isFavorite() {
@@ -143,19 +99,11 @@ public class Restaurant {
         isReserved = reserved;
     }
 
-    public float getUserRating() {
+    public int getUserRating() {
         return userRating;
     }
 
-    public void setUserRating(float userRating) {
+    public void setUserRating(int userRating) {
         this.userRating = userRating;
-    }
-
-    public String getFormattedDistance() {
-        return String.format(Locale.US, "%.1f km", distanceKm);
-    }
-
-    public String getFormattedRating() {
-        return String.format(Locale.US, "★ %.1f", rating);
     }
 }

@@ -2,6 +2,7 @@ package com.group2.mc02;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -14,12 +15,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    private EditText etFullName;
-    private EditText etBirthday;
-    private EditText etEmail;
-    private EditText etPassword;
-    private Button btnSubmitRegister;
-    private Button btnBackToLogin;
+    // Declare UI Widgets
+    EditText FullNameEt, BirthdayEt, EmailEt, PasswordEt;
+    Button RegisterBtn, BackBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,40 +25,55 @@ public class RegisterActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
 
+        // Connect variables to XML views
+        FullNameEt = findViewById(R.id.fullNameEt);
+        BirthdayEt = findViewById(R.id.birthdayEt);
+        EmailEt = findViewById(R.id.emailEt);
+        PasswordEt = findViewById(R.id.passwordEt);
+        RegisterBtn = findViewById(R.id.registerBtn);
+        BackBtn = findViewById(R.id.backBtn);
+
+        // Declare Button Click
+        RegisterBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Collect String inputs
+                String fullName = FullNameEt.getText().toString().trim();
+                String birthday = BirthdayEt.getText().toString().trim();
+                String email = EmailEt.getText().toString().trim();
+                String password = PasswordEt.getText().toString().trim();
+
+                // Validate input (empty check)
+                if (fullName.isEmpty() || birthday.isEmpty()
+                        || email.isEmpty() || password.isEmpty()) {
+                    Toast.makeText(RegisterActivity.this,
+                            "Please fill in all registration fields",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                DataGenerator.registerUser(fullName, birthday, email, password);
+                Toast.makeText(RegisterActivity.this,
+                        "Account registered successfully",
+                        Toast.LENGTH_SHORT).show();
+
+                Intent i = new Intent(RegisterActivity.this, HomeActivity.class);
+                startActivity(i);
+                finish();
+            }
+        });
+
+        BackBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
-        // Bind UI Elements
-        etFullName = findViewById(R.id.etFullName);
-        etBirthday = findViewById(R.id.etBirthday);
-        etEmail = findViewById(R.id.etEmail);
-        etPassword = findViewById(R.id.etPassword);
-        btnSubmitRegister = findViewById(R.id.btnSubmitRegister);
-        btnBackToLogin = findViewById(R.id.btnBackToLogin);
-
-        // Register Action
-        btnSubmitRegister.setOnClickListener(v -> {
-            String fullName = etFullName.getText().toString().trim();
-            String birthday = etBirthday.getText().toString().trim();
-            String email = etEmail.getText().toString().trim();
-            String password = etPassword.getText().toString().trim();
-
-            if (fullName.isEmpty() || birthday.isEmpty() || email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(RegisterActivity.this, "Please fill in all registration fields", Toast.LENGTH_SHORT).show();
-            } else {
-                DataGenerator.registerUser(fullName, birthday, email, password);
-                Toast.makeText(RegisterActivity.this, "Account registered successfully! Welcome " + fullName, Toast.LENGTH_SHORT).show();
-
-                Intent intent = new Intent(RegisterActivity.this, HomeActivity.class);
-                startActivity(intent);
-                finish();
-            }
-        });
-
-        // Back to Login Action
-        btnBackToLogin.setOnClickListener(v -> finish());
     }
 }

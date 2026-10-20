@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_light"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    tools:context=".RatedActivity">
 
-    <!-- Top Header / View Title -->
+    <!-- View Title -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -19,70 +20,68 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📋 Booked &amp; Rated Spots"
+            android:text="📋 Booked &amp; Rated"
             android:textColor="@color/white"
-            android:textSize="22sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <!-- Empty State -->
     <TextView
-        android:id="@+id/tvEmptyRated"
+        android:id="@+id/emptyTv"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="32dp"
+        android:layout_margin="28dp"
         android:gravity="center"
-        android:text="No booked or rated restaurants yet.\n\nReserve a seat at a restaurant to rate it and view your history here!"
+        android:text="No booked or rated restaurants yet. Reserve a seat to rate a restaurant!"
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
         android:visibility="gone" />
 
-    <!-- Rated/Booked RecyclerView -->
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvRatedRestaurants"
+        android:id="@+id/ratedRv"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="12dp" />
+        android:layout_marginTop="4dp"
+        android:layout_weight="1" />
 
     <!-- Bottom Navigation Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:background="@color/white"
-        android:elevation="8dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="4dp">
 
         <Button
-            android:id="@+id/navHome"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:id="@+id/homeNavBtn"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="48dp"
             android:layout_weight="1"
+            android:backgroundTint="@color/white"
             android:text="🏠 Home"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
-            android:id="@+id/navFavorites"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:id="@+id/favoritesNavBtn"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="48dp"
             android:layout_weight="1"
+            android:backgroundTint="@color/white"
             android:text="⭐ Favorites"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
-            android:id="@+id/navRated"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:id="@+id/ratedNavBtn"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="48dp"
             android:layout_weight="1"
+            android:backgroundTint="@color/white"
             android:text="📋 Booked &amp; Rated"
             android:textColor="@color/primary_orange"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 

@@ -2,13 +2,13 @@ package com.group2.mc02;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
-import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -17,35 +17,23 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.Locale;
-
 public class RestaurantDetailActivity extends AppCompatActivity {
 
-    private ImageButton btnBackHeader;
+    // Key used to pass the restaurant id through the Intent
+    public static final String RESTAURANT_ID_KEY = "RESTAURANT_ID_KEY";
 
-    private TextView tvDetailName;
-    private TextView tvDetailCuisine;
-    private TextView tvDetailAddress;
-    private TextView tvDetailRating;
-    private TextView tvDetailDistance;
-    private TextView tvDetailPrice;
-    private TextView tvDetailOpenStatus;
-    private TextView tvDetailHours;
-    private TextView tvReservationStatus;
-    private TextView tvUserRatingDisplay;
+    // Declare UI Widgets
+    ImageView DetailImageIv;
+    TextView DetailNameTv, DetailCuisineTv, DetailAddressTv, DetailRatingTv;
+    TextView DetailDistanceTv, DetailPriceTv, DetailStatusTv, DetailHoursTv;
+    TextView ReservationStatusTv, UserRatingTv;
+    Button Rate1Btn, Rate2Btn, Rate3Btn, Rate4Btn, Rate5Btn;
+    Button ReserveBtn, FavoriteBtn, BackBtn;
+    Button HomeNavBtn, FavoritesNavBtn, RatedNavBtn;
+    RecyclerView MenuRv;
 
-    private Button btnReserve;
-    private Button btnRate;
-    private Button btnFavoriteDetail;
-
-    private RecyclerView rvMenuItems;
-
-    private Button navHome;
-    private Button navFavorites;
-    private Button navRated;
-
-    private Restaurant currentRestaurant;
-    private MenuAdapter menuAdapter;
+    Restaurant currentRestaurant;
+    MenuAdapter menuAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,13 +41,9 @@ public class RestaurantDetailActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_restaurant_detail);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-
-        int restaurantId = getIntent().getIntExtra(CategoryResultsActivity.EXTRA_RESTAURANT_ID, -1);
+        // Read the data sent by RestaurantAdapter
+        Intent intent = getIntent();
+        int restaurantId = intent.getIntExtra(RESTAURANT_ID_KEY, 0);
         currentRestaurant = DataGenerator.getRestaurantById(restaurantId);
 
         if (currentRestaurant == null) {
@@ -68,152 +52,204 @@ public class RestaurantDetailActivity extends AppCompatActivity {
             return;
         }
 
-        // Bind UI Elements
-        btnBackHeader = findViewById(R.id.btnBackHeader);
-        tvDetailName = findViewById(R.id.tvDetailName);
-        tvDetailCuisine = findViewById(R.id.tvDetailCuisine);
-        tvDetailAddress = findViewById(R.id.tvDetailAddress);
-        tvDetailRating = findViewById(R.id.tvDetailRating);
-        tvDetailDistance = findViewById(R.id.tvDetailDistance);
-        tvDetailPrice = findViewById(R.id.tvDetailPrice);
-        tvDetailOpenStatus = findViewById(R.id.tvDetailOpenStatus);
-        tvDetailHours = findViewById(R.id.tvDetailHours);
-        tvReservationStatus = findViewById(R.id.tvReservationStatus);
-        tvUserRatingDisplay = findViewById(R.id.tvUserRatingDisplay);
+        // Connect variables to XML views
+        DetailImageIv = findViewById(R.id.detailImageIv);
+        DetailNameTv = findViewById(R.id.detailNameTv);
+        DetailCuisineTv = findViewById(R.id.detailCuisineTv);
+        DetailAddressTv = findViewById(R.id.detailAddressTv);
+        DetailRatingTv = findViewById(R.id.detailRatingTv);
+        DetailDistanceTv = findViewById(R.id.detailDistanceTv);
+        DetailPriceTv = findViewById(R.id.detailPriceTv);
+        DetailStatusTv = findViewById(R.id.detailStatusTv);
+        DetailHoursTv = findViewById(R.id.detailHoursTv);
+        ReservationStatusTv = findViewById(R.id.reservationStatusTv);
+        UserRatingTv = findViewById(R.id.userRatingTv);
+        Rate1Btn = findViewById(R.id.rate1Btn);
+        Rate2Btn = findViewById(R.id.rate2Btn);
+        Rate3Btn = findViewById(R.id.rate3Btn);
+        Rate4Btn = findViewById(R.id.rate4Btn);
+        Rate5Btn = findViewById(R.id.rate5Btn);
+        ReserveBtn = findViewById(R.id.reserveBtn);
+        FavoriteBtn = findViewById(R.id.favoriteBtn);
+        BackBtn = findViewById(R.id.backBtn);
+        MenuRv = findViewById(R.id.menuRv);
+        HomeNavBtn = findViewById(R.id.homeNavBtn);
+        FavoritesNavBtn = findViewById(R.id.favoritesNavBtn);
+        RatedNavBtn = findViewById(R.id.ratedNavBtn);
 
-        btnReserve = findViewById(R.id.btnReserve);
-        btnRate = findViewById(R.id.btnRate);
-        btnFavoriteDetail = findViewById(R.id.btnFavoriteDetail);
+        // Tell how it arranges the rows
+        MenuRv.setLayoutManager(new LinearLayoutManager(this));
 
-        rvMenuItems = findViewById(R.id.rvMenuItems);
+        // Give the Adapter
+        menuAdapter = new MenuAdapter(currentRestaurant.getMenuItems(), currentRestaurant.getId());
+        MenuRv.setAdapter(menuAdapter);
 
-        navHome = findViewById(R.id.navHome);
-        navFavorites = findViewById(R.id.navFavorites);
-        navRated = findViewById(R.id.navRated);
-
-        // Header Back
-        btnBackHeader.setOnClickListener(v -> finish());
-
-        // Setup Menu RecyclerView
-        rvMenuItems.setLayoutManager(new LinearLayoutManager(this));
-        menuAdapter = new MenuAdapter(currentRestaurant.getMenuItems(), (item, isChecked) -> {
-            DataGenerator.toggleTriedDish(currentRestaurant.getId(), item.getId());
-            if (isChecked) {
-                Toast.makeText(RestaurantDetailActivity.this, "Marked '" + item.getName() + "' as Tried Dish!", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(RestaurantDetailActivity.this, "Unmarked '" + item.getName() + "'.", Toast.LENGTH_SHORT).show();
-            }
-        });
-        rvMenuItems.setAdapter(menuAdapter);
-
-        // Populate Static Details
-        tvDetailName.setText(currentRestaurant.getName());
-        tvDetailCuisine.setText(currentRestaurant.getCuisine());
-        tvDetailAddress.setText("📍 " + currentRestaurant.getLocationAddress());
-        tvDetailRating.setText(currentRestaurant.getFormattedRating());
-        tvDetailDistance.setText(currentRestaurant.getFormattedDistance());
-        tvDetailPrice.setText(currentRestaurant.getPriceLevel());
-        tvDetailHours.setText(currentRestaurant.getOperatingHours());
-
-        if (currentRestaurant.isOpen()) {
-            tvDetailOpenStatus.setText("OPEN");
-            tvDetailOpenStatus.setTextColor(ContextCompat.getColor(this, R.color.status_open));
-        } else {
-            tvDetailOpenStatus.setText("CLOSED");
-            tvDetailOpenStatus.setTextColor(ContextCompat.getColor(this, R.color.status_closed));
-        }
-
-        // Action Buttons Setup
-        btnReserve.setOnClickListener(v -> {
-            DataGenerator.reserveSeat(currentRestaurant.getId());
-            Toast.makeText(RestaurantDetailActivity.this, "Seat successfully reserved at " + currentRestaurant.getName() + "!", Toast.LENGTH_SHORT).show();
-            updateDynamicUI();
-        });
-
-        // RATE Button Logic - STRICT MCO1 REQUIREMENT: Must reserve before rating
-        btnRate.setOnClickListener(v -> {
-            if (!currentRestaurant.isReserved()) {
-                Toast.makeText(RestaurantDetailActivity.this, "You must reserve a seat at this restaurant before rating it!", Toast.LENGTH_LONG).show();
-            } else {
-                showRatingDialog();
+        // Declare Button Clicks
+        BackBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
             }
         });
 
-        btnFavoriteDetail.setOnClickListener(v -> {
-            boolean isFav = DataGenerator.toggleFavorite(currentRestaurant.getId());
-            if (isFav) {
-                Toast.makeText(RestaurantDetailActivity.this, "Added to Favorites!", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(RestaurantDetailActivity.this, "Removed from Favorites.", Toast.LENGTH_SHORT).show();
+        ReserveBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                DataGenerator.reserveSeat(currentRestaurant.getId());
+                Toast.makeText(RestaurantDetailActivity.this,
+                        "Seat reserved at " + currentRestaurant.getName(),
+                        Toast.LENGTH_SHORT).show();
+                updateScreen();
             }
-            updateDynamicUI();
         });
 
-        // Bottom Navigation
-        navHome.setOnClickListener(v -> {
-            Intent intent = new Intent(RestaurantDetailActivity.this, HomeActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
+        // A restaurant can only be rated after the user reserved a seat
+        Rate1Btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                rateRestaurant(1);
+            }
         });
 
-        navFavorites.setOnClickListener(v -> {
-            Intent intent = new Intent(RestaurantDetailActivity.this, FavoritesActivity.class);
-            startActivity(intent);
+        Rate2Btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                rateRestaurant(2);
+            }
         });
 
-        navRated.setOnClickListener(v -> {
-            Intent intent = new Intent(RestaurantDetailActivity.this, RatedActivity.class);
-            startActivity(intent);
+        Rate3Btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                rateRestaurant(3);
+            }
         });
 
-        updateDynamicUI();
+        Rate4Btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                rateRestaurant(4);
+            }
+        });
+
+        Rate5Btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                rateRestaurant(5);
+            }
+        });
+
+        FavoriteBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean isFavorite = DataGenerator.toggleFavorite(currentRestaurant.getId());
+
+                if (isFavorite) {
+                    Toast.makeText(RestaurantDetailActivity.this,
+                            "Added to Favorites",
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(RestaurantDetailActivity.this,
+                            "Removed from Favorites",
+                            Toast.LENGTH_SHORT).show();
+                }
+
+                updateScreen();
+            }
+        });
+
+        // Bottom navigation
+        HomeNavBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(RestaurantDetailActivity.this, HomeActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(i);
+                finish();
+            }
+        });
+
+        FavoritesNavBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(RestaurantDetailActivity.this, FavoritesActivity.class);
+                startActivity(i);
+            }
+        });
+
+        RatedNavBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(RestaurantDetailActivity.this, RatedActivity.class);
+                startActivity(i);
+            }
+        });
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        updateScreen();
     }
 
-    private void updateDynamicUI() {
-        if (currentRestaurant.isReserved()) {
-            tvReservationStatus.setText("STATUS: ✅ Seat Reserved!");
-            tvReservationStatus.setTextColor(ContextCompat.getColor(this, R.color.status_open));
-            btnReserve.setText("RESERVED");
-            btnReserve.setEnabled(false);
+    private void rateRestaurant(int stars) {
+        if (!currentRestaurant.isReserved()) {
+            Toast.makeText(RestaurantDetailActivity.this,
+                    "Reserve a seat at this restaurant before rating it",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        DataGenerator.rateRestaurant(currentRestaurant.getId(), stars);
+        Toast.makeText(RestaurantDetailActivity.this,
+                "Thank you! You rated " + stars + " star(s)",
+                Toast.LENGTH_SHORT).show();
+
+        updateScreen();
+    }
+
+    private void updateScreen() {
+        DetailImageIv.setImageResource(currentRestaurant.getImageId());
+        DetailNameTv.setText(currentRestaurant.getName());
+        DetailCuisineTv.setText(currentRestaurant.getCuisine());
+        DetailAddressTv.setText(currentRestaurant.getLocationAddress());
+        DetailRatingTv.setText("★ " + currentRestaurant.getRating());
+        DetailDistanceTv.setText(currentRestaurant.getDistanceKm() + " km");
+        DetailPriceTv.setText(currentRestaurant.getPriceLevel());
+        DetailHoursTv.setText(currentRestaurant.getOperatingHours());
+
+        if (currentRestaurant.isOpen()) {
+            DetailStatusTv.setText("OPEN");
+            DetailStatusTv.setTextColor(ContextCompat.getColor(this, R.color.status_open));
         } else {
-            tvReservationStatus.setText("STATUS: ❌ Not Reserved");
-            tvReservationStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-            btnReserve.setText("RESERVE");
-            btnReserve.setEnabled(true);
+            DetailStatusTv.setText("CLOSED");
+            DetailStatusTv.setTextColor(ContextCompat.getColor(this, R.color.status_closed));
+        }
+
+        if (currentRestaurant.isReserved()) {
+            ReservationStatusTv.setText("Status: Seat Reserved");
+            ReservationStatusTv.setTextColor(ContextCompat.getColor(this, R.color.status_open));
+            ReserveBtn.setText("RESERVED");
+            ReserveBtn.setEnabled(false);
+        } else {
+            ReservationStatusTv.setText("Status: Not Reserved");
+            ReservationStatusTv.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            ReserveBtn.setText("RESERVE SEAT");
+            ReserveBtn.setEnabled(true);
         }
 
         if (currentRestaurant.getUserRating() > 0) {
-            tvUserRatingDisplay.setText(String.format(Locale.US, "Your Rating: ★ %.1f Stars", currentRestaurant.getUserRating()));
+            UserRatingTv.setText("Your Rating: " + currentRestaurant.getUserRating() + " star(s)");
         } else {
-            tvUserRatingDisplay.setText("Your Rating: Not Rated Yet");
+            UserRatingTv.setText("Your Rating: Not Rated Yet");
         }
 
         if (currentRestaurant.isFavorite()) {
-            btnFavoriteDetail.setText("❤️ FAVORITED");
+            FavoriteBtn.setText("REMOVE FROM FAVORITES");
         } else {
-            btnFavoriteDetail.setText("🤍 FAVORITE");
+            FavoriteBtn.setText("ADD TO FAVORITES");
         }
-    }
-
-    private void showRatingDialog() {
-        String[] ratingOptions = {
-                "1 Star (★☆☆☆☆)",
-                "2 Stars (★★☆☆☆)",
-                "3 Stars (★★★☆☆)",
-                "4 Stars (★★★★☆)",
-                "5 Stars (★★★★★)"
-        };
-
-        new AlertDialog.Builder(this)
-                .setTitle("Rate " + currentRestaurant.getName())
-                .setItems(ratingOptions, (dialog, which) -> {
-                    float rating = which + 1.0f;
-                    DataGenerator.rateRestaurant(currentRestaurant.getId(), rating);
-                    Toast.makeText(RestaurantDetailActivity.this, "Thank you! Rated " + (which + 1) + " Stars.", Toast.LENGTH_SHORT).show();
-                    updateDynamicUI();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
     }
 }

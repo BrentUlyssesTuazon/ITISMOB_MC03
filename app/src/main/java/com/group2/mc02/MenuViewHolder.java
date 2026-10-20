@@ -9,36 +9,25 @@ import androidx.recyclerview.widget.RecyclerView;
 
 public class MenuViewHolder extends RecyclerView.ViewHolder {
 
-    public interface OnTriedDishChangeListener {
-        void onTriedDishChanged(MenuItem item, boolean isChecked);
-    }
+    private TextView menuNameTv;
+    private TextView menuDescTv;
+    private TextView menuPriceTv;
 
-    private final TextView tvDishName;
-    private final TextView tvDishDescription;
-    private final TextView tvDishPrice;
-    private final CheckBox cbTriedDish;
+    CheckBox triedCb;
 
     public MenuViewHolder(@NonNull View itemView) {
         super(itemView);
-        tvDishName = itemView.findViewById(R.id.tvDishName);
-        tvDishDescription = itemView.findViewById(R.id.tvDishDescription);
-        tvDishPrice = itemView.findViewById(R.id.tvDishPrice);
-        cbTriedDish = itemView.findViewById(R.id.cbTriedDish);
+
+        this.menuNameTv = itemView.findViewById(R.id.menuNameTv);
+        this.menuDescTv = itemView.findViewById(R.id.menuDescTv);
+        this.menuPriceTv = itemView.findViewById(R.id.menuPriceTv);
+        this.triedCb = itemView.findViewById(R.id.triedCb);
     }
 
-    public void bindData(MenuItem item, OnTriedDishChangeListener listener) {
-        tvDishName.setText(item.getName());
-        tvDishDescription.setText(item.getDescription());
-        tvDishPrice.setText(item.getFormattedPrice());
-
-        cbTriedDish.setOnCheckedChangeListener(null);
-        cbTriedDish.setChecked(item.isTried());
-
-        cbTriedDish.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            item.setTried(isChecked);
-            if (listener != null) {
-                listener.onTriedDishChanged(item, isChecked);
-            }
-        });
+    public void bindData(MenuItem item) {
+        this.menuNameTv.setText(item.getName());
+        this.menuDescTv.setText(item.getDescription());
+        this.menuPriceTv.setText("₱" + item.getPrice());
+        this.triedCb.setChecked(item.isTried());
     }
 }
