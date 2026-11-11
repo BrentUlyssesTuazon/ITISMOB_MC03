@@ -20,7 +20,6 @@ public class RatedActivity extends AppCompatActivity {
 
     // Declare UI Widgets
     TextView EmptyTv;
-    Button HomeNavBtn, FavoritesNavBtn, RatedNavBtn;
     RecyclerView RatedRv;
 
     ArrayList<Restaurant> ratedRestaurants;
@@ -35,32 +34,13 @@ public class RatedActivity extends AppCompatActivity {
         // Connect variables to XML views
         EmptyTv = findViewById(R.id.emptyTv);
         RatedRv = findViewById(R.id.ratedRv);
-        HomeNavBtn = findViewById(R.id.homeNavBtn);
-        FavoritesNavBtn = findViewById(R.id.favoritesNavBtn);
-        RatedNavBtn = findViewById(R.id.ratedNavBtn);
 
         // Tell how it arranges the rows
         RatedRv.setLayoutManager(new LinearLayoutManager(this));
 
         // Declare Button Clicks
-        HomeNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(RatedActivity.this, HomeActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(i);
-                finish();
-            }
-        });
-
-        FavoritesNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(RatedActivity.this, FavoritesActivity.class);
-                startActivity(i);
-                finish();
-            }
-        });
+        // Bottom navigation
+        NavHelper.setupBottomNav(this, RatedActivity.class);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

@@ -18,7 +18,7 @@ public class HomeActivity extends AppCompatActivity {
     TextView WelcomeTv;
     Button ChineseBtn, DessertsBtn, IndianBtn, FilipinoBtn, JapaneseBtn;
     Button StreetFoodBtn, KoreanBtn, ThaiBtn, MexicanBtn, AllRestaurantsBtn;
-    Button HomeNavBtn, FavoritesNavBtn, RatedNavBtn;
+    Button LogoutBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,13 +40,11 @@ public class HomeActivity extends AppCompatActivity {
         ThaiBtn = findViewById(R.id.thaiBtn);
         MexicanBtn = findViewById(R.id.mexicanBtn);
         AllRestaurantsBtn = findViewById(R.id.allRestaurantsBtn);
-        HomeNavBtn = findViewById(R.id.homeNavBtn);
-        FavoritesNavBtn = findViewById(R.id.favoritesNavBtn);
-        RatedNavBtn = findViewById(R.id.ratedNavBtn);
+        LogoutBtn = findViewById(R.id.logoutBtn);
 
-        // Show who is logged in
-        WelcomeTv.setText("Logged in as " + DataGenerator.getCurrentUserName()
-                + "  |  Birthday: " + DataGenerator.getCurrentUserBirthday());
+        // Greet the logged in user
+        WelcomeTv.setText("Welcome, " + DataGenerator.getCurrentUserName() + "! "
+                + DataGenerator.getOpenRestaurantCount() + " spots near Taft are open now.");
 
         // Declare Button Clicks for the cuisine categories
         ChineseBtn.setOnClickListener(new View.OnClickListener() {
@@ -119,22 +117,15 @@ public class HomeActivity extends AppCompatActivity {
             }
         });
 
-        // Bottom navigation
-        FavoritesNavBtn.setOnClickListener(new View.OnClickListener() {
+        LogoutBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent i = new Intent(HomeActivity.this, FavoritesActivity.class);
-                startActivity(i);
+                NavHelper.logout(HomeActivity.this);
             }
         });
 
-        RatedNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(HomeActivity.this, RatedActivity.class);
-                startActivity(i);
-            }
-        });
+        // Bottom navigation
+        NavHelper.setupBottomNav(this, HomeActivity.class);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

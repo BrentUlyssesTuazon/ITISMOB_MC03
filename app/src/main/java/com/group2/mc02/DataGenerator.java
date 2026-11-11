@@ -1,6 +1,7 @@
 package com.group2.mc02;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 
 public class DataGenerator {
 
@@ -14,7 +15,7 @@ public class DataGenerator {
     private static ArrayList<String> userPasswords = new ArrayList<String>();
 
     // The account that is currently logged in
-    private static String currentUserEmail = "admin";
+    private static String currentUserEmail = "";
 
     public static void initializeData() {
         if (restaurants != null) {
@@ -45,7 +46,7 @@ public class DataGenerator {
         waiYingMenu.add(new MenuItem(104, "Roasted Duck Rice",
                 "Hong Kong style roasted duck on rice", 280, false));
         restaurants.add(new Restaurant(1, "Wai Ying Fastfood", "Chinese", 4.7f, 0.5,
-                true, "OPEN MON - SUN (8am - 10pm)", "₱₱",
+                Restaurant.OPEN_DAILY, 8, 22, "₱₱",
                 "Taft Avenue, Malate, Manila", R.drawable.ic_chinese, waiYingMenu));
 
         // 2. Chinese - Eng Bee Tin Dimsum
@@ -57,8 +58,8 @@ public class DataGenerator {
         engBeeTinMenu.add(new MenuItem(107, "Kuchay Ah",
                 "Steamed chive dumplings", 140, false));
         restaurants.add(new Restaurant(2, "Eng Bee Tin Dimsum", "Chinese", 4.5f, 1.2,
-                true, "OPEN MON - SAT (9am - 9pm)", "₱",
-                "Quintin Paredes St, Binondo, Manila", R.drawable.ic_chinese, engBeeTinMenu));
+                Calendar.SUNDAY, 9, 21, "₱",
+                "Quintin Paredes St, Binondo, Manila", R.drawable.ic_dimsum, engBeeTinMenu));
 
         // 3. Desserts - Cara Mia Gelato
         ArrayList<MenuItem> caraMiaMenu = new ArrayList<MenuItem>();
@@ -69,7 +70,7 @@ public class DataGenerator {
         caraMiaMenu.add(new MenuItem(203, "Mango Bene",
                 "Frozen mango meringue cake dessert", 240, false));
         restaurants.add(new Restaurant(3, "Cara Mia Gelato", "Desserts", 4.6f, 0.8,
-                true, "OPEN MON - SUN (10am - 9pm)", "₱₱",
+                Restaurant.OPEN_DAILY, 10, 21, "₱₱",
                 "Vito Cruz, Malate, Manila", R.drawable.ic_desserts, caraMiaMenu));
 
         // 4. Indian - New Bombay Canteen
@@ -81,7 +82,7 @@ public class DataGenerator {
         newBombayMenu.add(new MenuItem(303, "Vegetable Samosa",
                 "Crispy fried pastry stuffed with spiced potatoes", 120, false));
         restaurants.add(new Restaurant(4, "New Bombay Canteen", "Indian", 4.4f, 1.5,
-                true, "OPEN TUE - SUN (11am - 10pm)", "₱₱",
+                Calendar.MONDAY, 11, 22, "₱₱",
                 "A. Mabini St, Malate, Manila", R.drawable.ic_indian, newBombayMenu));
 
         // 5. Filipino - Manam Comfort Filipino
@@ -93,7 +94,7 @@ public class DataGenerator {
         manamMenu.add(new MenuItem(403, "Garlic Fried Rice",
                 "Jasmine rice tossed with toasted garlic", 60, false));
         restaurants.add(new Restaurant(5, "Manam Comfort Filipino", "Filipino", 4.8f, 0.6,
-                true, "OPEN MON - SUN (10am - 10pm)", "₱₱",
+                Restaurant.OPEN_DAILY, 10, 22, "₱₱",
                 "Taft Ave corner Estrada, Manila", R.drawable.ic_filipino, manamMenu));
 
         // 6. Japanese - Mendokoro Ramenba
@@ -105,7 +106,7 @@ public class DataGenerator {
         mendokoroMenu.add(new MenuItem(503, "Pan-Fried Gyoza",
                 "5pcs pan-seared pork dumplings", 240, false));
         restaurants.add(new Restaurant(6, "Mendokoro Ramenba", "Japanese", 4.9f, 1.1,
-                true, "OPEN MON - SUN (11am - 11pm)", "₱₱₱",
+                Restaurant.OPEN_DAILY, 11, 23, "₱₱₱",
                 "Pampa St, Ermita, Manila", R.drawable.ic_japanese, mendokoroMenu));
 
         // 7. Street Food - Taft Carinderia and Isaw
@@ -117,7 +118,7 @@ public class DataGenerator {
         taftStreetMenu.add(new MenuItem(603, "Fishballs and Squidballs",
                 "Street food fried balls with sweet spicy sauce", 20, false));
         restaurants.add(new Restaurant(7, "Taft Carinderia and Isaw", "Street Food", 4.3f, 0.2,
-                true, "OPEN MON - SAT (7am - 8pm)", "₱",
+                Calendar.SUNDAY, 7, 20, "₱",
                 "Estrada St, Malate, Manila", R.drawable.ic_street_food, taftStreetMenu));
 
         // 8. Korean - Samgyupsal House Taft
@@ -129,7 +130,7 @@ public class DataGenerator {
         samgyupMenu.add(new MenuItem(703, "Japchae",
                 "Sweet potato noodles stir-fried with vegetables", 220, false));
         restaurants.add(new Restaurant(8, "Samgyupsal House Taft", "Korean", 4.5f, 0.4,
-                true, "OPEN MON - SUN (11am - 12am)", "₱₱",
+                Restaurant.OPEN_DAILY, 11, 24, "₱₱",
                 "F. Agoncillo St, Malate, Manila", R.drawable.ic_korean, samgyupMenu));
 
         // 9. Thai - Som's Noodle House
@@ -141,7 +142,7 @@ public class DataGenerator {
         somsMenu.add(new MenuItem(803, "Thai Green Curry",
                 "Coconut green curry chicken with eggplant", 310, false));
         restaurants.add(new Restaurant(9, "Som's Noodle House", "Thai", 4.4f, 1.8,
-                true, "OPEN TUE - SUN (11am - 9pm)", "₱₱",
+                Calendar.MONDAY, 11, 21, "₱₱",
                 "Remedios St, Malate, Manila", R.drawable.ic_thai, somsMenu));
 
         // 10. Mexican - El Chupacabra Taft
@@ -153,7 +154,7 @@ public class DataGenerator {
         elChupaMenu.add(new MenuItem(903, "Nachos Supreme",
                 "Tortilla chips with beef, cheese sauce and jalapenos", 320, false));
         restaurants.add(new Restaurant(10, "El Chupacabra Taft", "Mexican", 4.6f, 0.9,
-                false, "CLOSED - Opens MON - SAT 12pm - 11pm", "₱₱",
+                Calendar.SUNDAY, 12, 23, "₱₱",
                 "Leon Guinto St, Malate, Manila", R.drawable.ic_mexican, elChupaMenu));
     }
 
@@ -186,9 +187,11 @@ public class DataGenerator {
         ArrayList<Restaurant> tempList = new ArrayList<Restaurant>();
         for (int i = 0; i < baseList.size(); i++) {
             Restaurant restaurant = baseList.get(i);
+            // Match the restaurant itself or any dish on its menu
             if (restaurant.getName().toLowerCase().contains(search)
                     || restaurant.getCuisine().toLowerCase().contains(search)
-                    || restaurant.getLocationAddress().toLowerCase().contains(search)) {
+                    || restaurant.getLocationAddress().toLowerCase().contains(search)
+                    || restaurant.hasDishMatching(search)) {
                 tempList.add(restaurant);
             }
         }
@@ -229,6 +232,18 @@ public class DataGenerator {
             }
         }
         return tempList;
+    }
+
+    public static int getOpenRestaurantCount() {
+        initializeData();
+
+        int count = 0;
+        for (int i = 0; i < restaurants.size(); i++) {
+            if (restaurants.get(i).isOpen()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public static boolean toggleFavorite(int restaurantId) {
@@ -284,6 +299,17 @@ public class DataGenerator {
         return false;
     }
 
+    public static boolean isEmailTaken(String email) {
+        initializeData();
+
+        for (int i = 0; i < userEmails.size(); i++) {
+            if (userEmails.get(i).equalsIgnoreCase(email.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void registerUser(String fullName, String birthday, String email, String password) {
         initializeData();
 
@@ -304,6 +330,10 @@ public class DataGenerator {
             }
         }
         return "Guest";
+    }
+
+    public static void logout() {
+        currentUserEmail = "";
     }
 
     public static String getCurrentUserBirthday() {

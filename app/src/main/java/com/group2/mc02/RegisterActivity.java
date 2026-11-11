@@ -52,6 +52,13 @@ public class RegisterActivity extends AppCompatActivity {
                     return;
                 }
 
+                if (DataGenerator.isEmailTaken(email)) {
+                    Toast.makeText(RegisterActivity.this,
+                            "That email is already registered. Please log in instead.",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
                 DataGenerator.registerUser(fullName, birthday, email, password);
                 Toast.makeText(RegisterActivity.this,
                         "Account registered successfully",

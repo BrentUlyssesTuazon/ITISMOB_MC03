@@ -1,16 +1,21 @@
 package com.group2.mc02;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 
 public class Restaurant {
+
+    // Used for restaurants that are open every day
+    public static final int OPEN_DAILY = 0;
 
     private int id;
     private String name;
     private String cuisine;
     private float rating;
     private double distanceKm;
-    private boolean isOpen;
-    private String operatingHours;
+    private int closedDay;   // Calendar.SUNDAY, Calendar.MONDAY ... or OPEN_DAILY
+    private int openHour;    // 24-hour clock, e.g. 10 = 10am
+    private int closeHour;   // 24-hour clock, 24 = midnight
     private String priceLevel;
     private String locationAddress;
     private int imageId;
@@ -21,15 +26,16 @@ public class Restaurant {
     private int userRating;
 
     public Restaurant(int id, String name, String cuisine, float rating, double distanceKm,
-                      boolean isOpen, String operatingHours, String priceLevel,
+                      int closedDay, int openHour, int closeHour, String priceLevel,
                       String locationAddress, int imageId, ArrayList<MenuItem> menuItems) {
         this.id = id;
         this.name = name;
         this.cuisine = cuisine;
         this.rating = rating;
         this.distanceKm = distanceKm;
-        this.isOpen = isOpen;
-        this.operatingHours = operatingHours;
+        this.closedDay = closedDay;
+        this.openHour = openHour;
+        this.closeHour = closeHour;
         this.priceLevel = priceLevel;
         this.locationAddress = locationAddress;
         this.imageId = imageId;
@@ -59,12 +65,41 @@ public class Restaurant {
         return distanceKm;
     }
 
+    // Checks the phone's current day and time against the operating hours
     public boolean isOpen() {
-        return isOpen;
+        Calendar now = Calendar.getInstance();
+        int today = now.get(Calendar.DAY_OF_WEEK);
+        int hour = now.get(Calendar.HOUR_OF_DAY);
+
+        if (today == closedDay) {
+            return false;
+        }
+        return hour >= openHour && hour < closeHour;
     }
 
+    // e.g. "MON - SAT, 9am - 9pm"
     public String getOperatingHours() {
-        return operatingHours;
+        String days;
+        if (closedDay == Calendar.SUNDAY) {
+            days = "MON - SAT";
+        } else if (closedDay == Calendar.MONDAY) {
+            days = "TUE - SUN";
+        } else {
+            days = "MON - SUN";
+        }
+        return days + ", " + formatHour(openHour) + " - " + formatHour(closeHour);
+    }
+
+    private String formatHour(int hour) {
+        if (hour == 0 || hour == 24) {
+            return "12am";
+        } else if (hour == 12) {
+            return "12pm";
+        } else if (hour < 12) {
+            return hour + "am";
+        } else {
+            return (hour - 12) + "pm";
+        }
     }
 
     public String getPriceLevel() {
@@ -81,6 +116,18 @@ public class Restaurant {
 
     public ArrayList<MenuItem> getMenuItems() {
         return menuItems;
+    }
+
+    // True if any dish on the menu contains the keyword
+    public boolean hasDishMatching(String keyword) {
+        for (int i = 0; i < menuItems.size(); i++) {
+            MenuItem item = menuItems.get(i);
+            if (item.getName().toLowerCase().contains(keyword)
+                    || item.getDescription().toLowerCase().contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean isFavorite() {

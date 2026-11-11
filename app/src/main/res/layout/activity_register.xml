@@ -10,10 +10,17 @@
     android:padding="24dp"
     tools:context=".RegisterActivity">
 
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_marginBottom="6dp"
+        android:contentDescription="LunchBook logo"
+        android:src="@drawable/ic_logo" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="🍱 LunchBook"
+        android:text="LunchBook"
         android:textColor="@color/primary_orange"
         android:textSize="26sp"
         android:textStyle="bold" />

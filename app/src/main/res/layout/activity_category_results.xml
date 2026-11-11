@@ -66,7 +66,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Search restaurant or food"
+            android:hint="Restaurant or dish"
             android:inputType="text" />
 
         <Button
@@ -87,9 +87,11 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
         android:layout_marginTop="4dp"
+        android:backgroundTint="@color/orange_light"
         android:text="Sort: Distance"
-        android:textColor="@color/primary_orange"
-        android:textSize="13sp" />
+        android:textColor="@color/primary_orange_dark"
+        android:textSize="13sp"
+        android:textStyle="bold" />
 
     <!-- Empty State -->
     <TextView
@@ -98,7 +100,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:gravity="center"
-        android:text="No restaurants found for this category."
+        android:text="No restaurants match your search. Try another name or dish."
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
         android:visibility="gone" />

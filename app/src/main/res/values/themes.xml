@@ -1,8 +1,13 @@
 <resources>
     <!-- Base application theme. -->
     <style name="Base.Theme.MC02" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- LunchBook orange theme -->
+        <item name="colorPrimary">@color/primary_orange</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/orange_light</item>
+        <item name="colorOnPrimaryContainer">@color/primary_orange_dark</item>
+        <item name="colorSecondary">@color/orange_accent</item>
+        <item name="android:statusBarColor">@color/primary_orange_dark</item>
     </style>
 
     <style name="Theme.MC02" parent="Base.Theme.MC02" />

@@ -29,7 +29,6 @@ public class RestaurantDetailActivity extends AppCompatActivity {
     TextView ReservationStatusTv, UserRatingTv;
     Button Rate1Btn, Rate2Btn, Rate3Btn, Rate4Btn, Rate5Btn;
     Button ReserveBtn, FavoriteBtn, BackBtn;
-    Button HomeNavBtn, FavoritesNavBtn, RatedNavBtn;
     RecyclerView MenuRv;
 
     Restaurant currentRestaurant;
@@ -73,9 +72,6 @@ public class RestaurantDetailActivity extends AppCompatActivity {
         FavoriteBtn = findViewById(R.id.favoriteBtn);
         BackBtn = findViewById(R.id.backBtn);
         MenuRv = findViewById(R.id.menuRv);
-        HomeNavBtn = findViewById(R.id.homeNavBtn);
-        FavoritesNavBtn = findViewById(R.id.favoritesNavBtn);
-        RatedNavBtn = findViewById(R.id.ratedNavBtn);
 
         // Tell how it arranges the rows
         MenuRv.setLayoutManager(new LinearLayoutManager(this));
@@ -159,31 +155,7 @@ public class RestaurantDetailActivity extends AppCompatActivity {
         });
 
         // Bottom navigation
-        HomeNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(RestaurantDetailActivity.this, HomeActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(i);
-                finish();
-            }
-        });
-
-        FavoritesNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(RestaurantDetailActivity.this, FavoritesActivity.class);
-                startActivity(i);
-            }
-        });
-
-        RatedNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(RestaurantDetailActivity.this, RatedActivity.class);
-                startActivity(i);
-            }
-        });
+        NavHelper.setupBottomNav(this, null);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -221,10 +193,10 @@ public class RestaurantDetailActivity extends AppCompatActivity {
         DetailHoursTv.setText(currentRestaurant.getOperatingHours());
 
         if (currentRestaurant.isOpen()) {
-            DetailStatusTv.setText("OPEN");
+            DetailStatusTv.setText("OPEN NOW");
             DetailStatusTv.setTextColor(ContextCompat.getColor(this, R.color.status_open));
         } else {
-            DetailStatusTv.setText("CLOSED");
+            DetailStatusTv.setText("CLOSED NOW");
             DetailStatusTv.setTextColor(ContextCompat.getColor(this, R.color.status_closed));
         }
 

@@ -20,6 +20,7 @@ public class RestaurantViewHolder extends RecyclerView.ViewHolder {
     private TextView priceTv;
     private TextView statusTv;
     private TextView hoursTv;
+    private TextView userStatusTv;
 
     ImageButton favoriteBtn;
 
@@ -35,6 +36,7 @@ public class RestaurantViewHolder extends RecyclerView.ViewHolder {
         this.priceTv = itemView.findViewById(R.id.priceTv);
         this.statusTv = itemView.findViewById(R.id.statusTv);
         this.hoursTv = itemView.findViewById(R.id.hoursTv);
+        this.userStatusTv = itemView.findViewById(R.id.userStatusTv);
         this.favoriteBtn = itemView.findViewById(R.id.favoriteBtn);
     }
 
@@ -49,11 +51,30 @@ public class RestaurantViewHolder extends RecyclerView.ViewHolder {
         this.hoursTv.setText(restaurant.getOperatingHours());
 
         if (restaurant.isOpen()) {
-            this.statusTv.setText("OPEN");
+            this.statusTv.setText("OPEN NOW");
             this.statusTv.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_open));
         } else {
-            this.statusTv.setText("CLOSED");
+            this.statusTv.setText("CLOSED NOW");
             this.statusTv.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_closed));
+        }
+
+        // Show what the user has done with this restaurant
+        String userStatus = "";
+        if (restaurant.isReserved()) {
+            userStatus = "✔ Seat reserved";
+        }
+        if (restaurant.getUserRating() > 0) {
+            if (!userStatus.isEmpty()) {
+                userStatus += "  •  ";
+            }
+            userStatus += "You rated " + restaurant.getUserRating() + "★";
+        }
+
+        if (userStatus.isEmpty()) {
+            this.userStatusTv.setVisibility(View.GONE);
+        } else {
+            this.userStatusTv.setText(userStatus);
+            this.userStatusTv.setVisibility(View.VISIBLE);
         }
 
         if (restaurant.isFavorite()) {

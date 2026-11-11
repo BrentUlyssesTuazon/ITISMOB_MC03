@@ -119,4 +119,21 @@
         android:textColor="@color/text_secondary"
         android:textSize="11sp" />
 
+    <!-- Shown only when the user has reserved or rated this restaurant -->
+    <TextView
+        android:id="@+id/userStatusTv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_badge"
+        android:paddingStart="8dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="2dp"
+        android:text="Seat reserved"
+        android:textColor="@color/primary_orange_dark"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </LinearLayout>

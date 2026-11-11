@@ -17,7 +17,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Declare UI Widgets
     EditText UserNameEt, PasswordEt;
-    Button LoginBtn, GoogleLoginBtn, RegisterBtn;
+    Button LoginBtn, RegisterBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,7 +31,6 @@ public class MainActivity extends AppCompatActivity {
         UserNameEt = findViewById(R.id.userNameEt);
         PasswordEt = findViewById(R.id.passwordEt);
         LoginBtn = findViewById(R.id.loginBtn);
-        GoogleLoginBtn = findViewById(R.id.googleLoginBtn);
         RegisterBtn = findViewById(R.id.registerBtn);
 
         // Declare Button Click
@@ -64,19 +63,6 @@ public class MainActivity extends AppCompatActivity {
                             "Invalid Credentials",
                             Toast.LENGTH_SHORT).show();
                 }
-            }
-        });
-
-        GoogleLoginBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(MainActivity.this,
-                        "Logged in with Google",
-                        Toast.LENGTH_SHORT).show();
-
-                Intent i = new Intent(MainActivity.this, HomeActivity.class);
-                startActivity(i);
-                finish();
             }
         });
 

@@ -28,7 +28,6 @@ public class CategoryResultsActivity extends AppCompatActivity {
     TextView CategoryTitleTv, LocationTv, EmptyTv;
     EditText SearchEt;
     Button SearchBtn, SortBtn, BackBtn;
-    Button HomeNavBtn, FavoritesNavBtn, RatedNavBtn;
     RecyclerView RestaurantRv;
 
     ArrayList<Restaurant> restaurants;
@@ -57,9 +56,6 @@ public class CategoryResultsActivity extends AppCompatActivity {
         SortBtn = findViewById(R.id.sortBtn);
         BackBtn = findViewById(R.id.backBtn);
         RestaurantRv = findViewById(R.id.restaurantRv);
-        HomeNavBtn = findViewById(R.id.homeNavBtn);
-        FavoritesNavBtn = findViewById(R.id.favoritesNavBtn);
-        RatedNavBtn = findViewById(R.id.ratedNavBtn);
 
         // View title
         if (cuisine.equals("All")) {
@@ -104,31 +100,7 @@ public class CategoryResultsActivity extends AppCompatActivity {
         });
 
         // Bottom navigation
-        HomeNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(CategoryResultsActivity.this, HomeActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(i);
-                finish();
-            }
-        });
-
-        FavoritesNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(CategoryResultsActivity.this, FavoritesActivity.class);
-                startActivity(i);
-            }
-        });
-
-        RatedNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(CategoryResultsActivity.this, RatedActivity.class);
-                startActivity(i);
-            }
-        });
+        NavHelper.setupBottomNav(this, null);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -171,6 +143,13 @@ public class CategoryResultsActivity extends AppCompatActivity {
                     return Integer.compare(r1.getPriceLevel().length(), r2.getPriceLevel().length());
                 }
             });
+        }
+
+        // Show how many places match
+        if (restaurants.size() == 1) {
+            LocationTv.setText("1 place near Taft / Manila");
+        } else {
+            LocationTv.setText(restaurants.size() + " places near Taft / Manila");
         }
 
         // Empty state

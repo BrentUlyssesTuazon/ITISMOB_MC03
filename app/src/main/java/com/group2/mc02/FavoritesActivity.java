@@ -23,7 +23,7 @@ public class FavoritesActivity extends AppCompatActivity
 
     // Declare UI Widgets
     TextView EmptyTv;
-    Button SortBtn, HomeNavBtn, FavoritesNavBtn, RatedNavBtn;
+    Button SortBtn;
     RecyclerView FavoriteRv;
 
     ArrayList<Restaurant> favorites;
@@ -40,9 +40,6 @@ public class FavoritesActivity extends AppCompatActivity
         EmptyTv = findViewById(R.id.emptyTv);
         SortBtn = findViewById(R.id.sortBtn);
         FavoriteRv = findViewById(R.id.favoriteRv);
-        HomeNavBtn = findViewById(R.id.homeNavBtn);
-        FavoritesNavBtn = findViewById(R.id.favoritesNavBtn);
-        RatedNavBtn = findViewById(R.id.ratedNavBtn);
 
         // Tell how it arranges the rows
         FavoriteRv.setLayoutManager(new LinearLayoutManager(this));
@@ -63,24 +60,8 @@ public class FavoritesActivity extends AppCompatActivity
             }
         });
 
-        HomeNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(FavoritesActivity.this, HomeActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(i);
-                finish();
-            }
-        });
-
-        RatedNavBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(FavoritesActivity.this, RatedActivity.class);
-                startActivity(i);
-                finish();
-            }
-        });
+        // Bottom navigation
+        NavHelper.setupBottomNav(this, FavoritesActivity.class);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
