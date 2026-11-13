@@ -80,6 +80,39 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- Filter Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/priceFilterBtn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/orange_light"
+            android:text="Price: Any"
+            android:textColor="@color/primary_orange_dark"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/distanceFilterBtn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/orange_light"
+            android:text="Within: Any"
+            android:textColor="@color/primary_orange_dark"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <!-- Sort Button -->
     <Button
         android:id="@+id/sortBtn"
@@ -100,7 +133,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:gravity="center"
-        android:text="No restaurants match your search. Try another name or dish."
+        android:text="No restaurants match your search or filters. Try changing them."
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
         android:visibility="gone" />

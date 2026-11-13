@@ -27,13 +27,20 @@ public class CategoryResultsActivity extends AppCompatActivity {
     // Declare UI Widgets
     TextView CategoryTitleTv, LocationTv, EmptyTv;
     EditText SearchEt;
-    Button SearchBtn, SortBtn, BackBtn;
+    Button SearchBtn, SortBtn, BackBtn, PriceFilterBtn, DistanceFilterBtn;
     RecyclerView RestaurantRv;
 
     ArrayList<Restaurant> restaurants;
     RestaurantAdapter adapter;
     String cuisine = "All";
     int sortMode = 0;
+
+    // Filters: 0 = Any. priceFilter 1-3 matches the number of ₱ signs.
+    int priceFilter = 0;
+    int distanceFilter = 0;
+
+    // Max distance in km for each distanceFilter step (index 0 = Any)
+    double[] distanceLimits = {0, 0.5, 1.0, 2.0};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +62,8 @@ public class CategoryResultsActivity extends AppCompatActivity {
         SearchBtn = findViewById(R.id.searchBtn);
         SortBtn = findViewById(R.id.sortBtn);
         BackBtn = findViewById(R.id.backBtn);
+        PriceFilterBtn = findViewById(R.id.priceFilterBtn);
+        DistanceFilterBtn = findViewById(R.id.distanceFilterBtn);
         RestaurantRv = findViewById(R.id.restaurantRv);
 
         // View title
@@ -78,6 +87,40 @@ public class CategoryResultsActivity extends AppCompatActivity {
         SearchBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                loadRestaurants();
+            }
+        });
+
+        PriceFilterBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                priceFilter = (priceFilter + 1) % 4;
+
+                if (priceFilter == 0) {
+                    PriceFilterBtn.setText("Price: Any");
+                } else if (priceFilter == 1) {
+                    PriceFilterBtn.setText("Price: ₱");
+                } else if (priceFilter == 2) {
+                    PriceFilterBtn.setText("Price: ₱₱");
+                } else {
+                    PriceFilterBtn.setText("Price: ₱₱₱");
+                }
+
+                loadRestaurants();
+            }
+        });
+
+        DistanceFilterBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                distanceFilter = (distanceFilter + 1) % distanceLimits.length;
+
+                if (distanceFilter == 0) {
+                    DistanceFilterBtn.setText("Within: Any");
+                } else {
+                    DistanceFilterBtn.setText("Within: " + distanceLimits[distanceFilter] + " km");
+                }
+
                 loadRestaurants();
             }
         });
@@ -117,6 +160,21 @@ public class CategoryResultsActivity extends AppCompatActivity {
 
     private void loadRestaurants() {
         restaurants = DataGenerator.searchRestaurants(SearchEt.getText().toString(), cuisine);
+
+        // Apply filters (keep only the restaurants that match)
+        ArrayList<Restaurant> filtered = new ArrayList<Restaurant>();
+        for (int i = 0; i < restaurants.size(); i++) {
+            Restaurant r = restaurants.get(i);
+
+            if (priceFilter != 0 && r.getPriceLevel().length() != priceFilter) {
+                continue;
+            }
+            if (distanceFilter != 0 && r.getDistanceKm() > distanceLimits[distanceFilter]) {
+                continue;
+            }
+            filtered.add(r);
+        }
+        restaurants = filtered;
 
         // Apply sorting
         if (sortMode == 0) {
