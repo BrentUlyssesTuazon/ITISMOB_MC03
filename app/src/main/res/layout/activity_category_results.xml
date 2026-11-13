@@ -126,24 +126,31 @@
         android:textSize="13sp"
         android:textStyle="bold" />
 
-    <!-- Empty State -->
-    <TextView
-        android:id="@+id/emptyTv"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:gravity="center"
-        android:text="No restaurants match your search or filters. Try changing them."
-        android:textColor="@color/text_secondary"
-        android:textSize="15sp"
-        android:visibility="gone" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/restaurantRv"
+    <!-- List area: takes all leftover space so the nav bar stays at the bottom -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="4dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/restaurantRv"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Empty State -->
+        <TextView
+            android:id="@+id/emptyTv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:text="No restaurants match your search or filters. Try changing them."
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- Bottom Navigation Bar -->
     <LinearLayout
