@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "909660808048",
+    "project_id": "lunchbook-4ff25",
+    "storage_bucket": "lunchbook-4ff25.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:909660808048:android:704f1c53e985260701e5b5",
+        "android_client_info": {
+          "package_name": "com.group2.mc02"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBh3qGG9miFZsfc7Ihnxx_h9MaIrzNLBd0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
