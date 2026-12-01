@@ -10,7 +10,7 @@ import java.util.Calendar;
 public class DBHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "lunchbook_db.sqlite";
-    public static final int DB_VERSION = 1;
+    public static final int DB_VERSION = 2;
 
     // Table names
     public static final String TABLE_USERS = "users";
@@ -139,6 +139,18 @@ public class DBHelper extends SQLiteOpenHelper {
         // Fill in the restaurants the first time the db is made.
         // Use the db passed here, calling a DAO inside onCreate will crash
         seedRestaurants(db);
+        seedDemoUser(db);
+    }
+
+    // Demo account so the app can be tried without registering
+    // email: admin@lunchbook.com  password: admin123
+    private void seedDemoUser(SQLiteDatabase db) {
+        ContentValues cv = new ContentValues();
+        cv.put(COL_FULL_NAME, "Admin User");
+        cv.put(COL_BIRTHDAY, "01/01/2000");
+        cv.put(COL_EMAIL, "admin@lunchbook.com");
+        cv.put(COL_PASSWORD_HASH, UserDAO.hashPassword("admin123"));
+        db.insert(TABLE_USERS, null, cv);
     }
 
     private void seedRestaurants(SQLiteDatabase db) {

@@ -55,7 +55,7 @@ public class NavHelper {
 
     // Clears every screen and returns to the Login screen
     public static void logout(Activity activity) {
-        DataGenerator.logout();
+        PrefsHelper.clearAll(activity);
 
         Intent i = new Intent(activity, MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

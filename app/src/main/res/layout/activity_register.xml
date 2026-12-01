@@ -62,8 +62,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Birthday (MM/DD/YYYY)"
-            android:inputType="date" />
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="Birthday (tap to pick)"
+            android:inputType="none" />
 
         <EditText
             android:id="@+id/emailEt"
