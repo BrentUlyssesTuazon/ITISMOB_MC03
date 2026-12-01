@@ -43,8 +43,11 @@ public class HomeActivity extends AppCompatActivity {
         LogoutBtn = findViewById(R.id.logoutBtn);
 
         // Greet the logged in user
+        UserDAO userDAO = new UserDAO(this);
+        String fullName = userDAO.getFullName(PrefsHelper.getUserId(this));
+
         RestaurantDAO restaurantDAO = new RestaurantDAO(this);
-        WelcomeTv.setText("Welcome, " + DataGenerator.getCurrentUserName() + "! "
+        WelcomeTv.setText("Welcome, " + fullName + "! "
                 + restaurantDAO.getOpenCount() + " spots near Taft are open now.");
 
         // Declare Button Clicks for the cuisine categories

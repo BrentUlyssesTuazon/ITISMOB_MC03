@@ -19,13 +19,23 @@ public class MainActivity extends AppCompatActivity {
     EditText UserNameEt, PasswordEt;
     Button LoginBtn, RegisterBtn;
 
+    UserDAO userDAO;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        DataGenerator.initializeData();
+        // Skip the login screen if the user never logged out
+        if (PrefsHelper.isLoggedIn(this)) {
+            Intent i = new Intent(MainActivity.this, HomeActivity.class);
+            startActivity(i);
+            finish();
+            return;
+        }
+
+        userDAO = new UserDAO(this);
 
         // Connect variables to XML views
         UserNameEt = findViewById(R.id.userNameEt);
@@ -38,19 +48,23 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 // Collect String inputs
-                String username = UserNameEt.getText().toString().trim();
-                String password = PasswordEt.getText().toString().trim();
+                String email = UserNameEt.getText().toString().trim();
+                String password = PasswordEt.getText().toString();
 
                 // Validate input (empty check)
-                if (username.isEmpty() || password.isEmpty()) {
+                if (email.isEmpty() || password.isEmpty()) {
                     Toast.makeText(MainActivity.this,
-                            "Please enter username and password",
+                            "Please enter your email and password",
                             Toast.LENGTH_SHORT).show();
                     return;
                 }
 
                 // Check credentials and give feedback
-                if (DataGenerator.validateUser(username, password)) {
+                long userId = userDAO.login(email, password);
+                if (userId != -1) {
+                    // Remember who is logged in
+                    PrefsHelper.saveUserId(MainActivity.this, userId);
+
                     Toast.makeText(MainActivity.this,
                             "Login Successful",
                             Toast.LENGTH_SHORT).show();
