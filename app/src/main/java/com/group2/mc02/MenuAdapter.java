@@ -14,11 +14,11 @@ import java.util.ArrayList;
 public class MenuAdapter extends RecyclerView.Adapter<MenuViewHolder> {
 
     private ArrayList<MenuItem> data;
-    private int restaurantId;
+    private TriedDishDAO triedDishDAO;
 
-    public MenuAdapter(ArrayList<MenuItem> data, int restaurantId) {
+    public MenuAdapter(ArrayList<MenuItem> data) {
         this.data = data;
-        this.restaurantId = restaurantId;
+        this.triedDishDAO = new TriedDishDAO();
     }
 
     @NonNull
@@ -31,7 +31,7 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuViewHolder> {
     }
 
     @Override
-    public void onBindViewHolder(@NonNull MenuViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull final MenuViewHolder holder, int position) {
         final MenuItem item = this.data.get(position);
 
         // Clear first so tick-ing the box while binding does not trigger the old row's listener
@@ -41,18 +41,38 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuViewHolder> {
         // When the "Tried" box is ticked, remember it for this dish
         holder.triedCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                DataGenerator.setTriedDish(restaurantId, item.getId(), isChecked);
+            public void onCheckedChanged(final CompoundButton buttonView, boolean isChecked) {
+                buttonView.setEnabled(false);
 
-                if (isChecked) {
-                    Toast.makeText(buttonView.getContext(),
-                            "Marked " + item.getName() + " as tried",
-                            Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(buttonView.getContext(),
-                            "Unmarked " + item.getName(),
-                            Toast.LENGTH_SHORT).show();
-                }
+                triedDishDAO.setTried(item.getId(), isChecked, new DataCallback<Boolean>() {
+                    @Override
+                    public void onSuccess(Boolean isTried) {
+                        item.setTried(isTried);
+                        buttonView.setEnabled(true);
+
+                        if (isTried) {
+                            Toast.makeText(buttonView.getContext(),
+                                    "Marked " + item.getName() + " as tried",
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(buttonView.getContext(),
+                                    "Unmarked " + item.getName(),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        buttonView.setEnabled(true);
+                        Toast.makeText(buttonView.getContext(), message, Toast.LENGTH_SHORT).show();
+
+                        // Didn't save, so put the box back how it was
+                        int position = holder.getBindingAdapterPosition();
+                        if (position != RecyclerView.NO_POSITION) {
+                            notifyItemChanged(position);
+                        }
+                    }
+                });
             }
         });
     }

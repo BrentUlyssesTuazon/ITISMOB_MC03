@@ -65,6 +65,18 @@ public class Restaurant {
         return distanceKm;
     }
 
+    public int getClosedDay() {
+        return closedDay;
+    }
+
+    public int getOpenHour() {
+        return openHour;
+    }
+
+    public int getCloseHour() {
+        return closeHour;
+    }
+
     // Checks the phone's current day and time against the operating hours
     public boolean isOpen() {
         Calendar now = Calendar.getInstance();

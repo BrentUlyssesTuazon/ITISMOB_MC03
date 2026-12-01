@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,12 +25,16 @@ public class RatedActivity extends AppCompatActivity {
 
     ArrayList<Restaurant> ratedRestaurants;
     RestaurantAdapter adapter;
+    ReservationDAO reservationDAO;
+    int requestNumber = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_rated);
+
+        reservationDAO = new ReservationDAO(this);
 
         // Connect variables to XML views
         EmptyTv = findViewById(R.id.emptyTv);
@@ -55,8 +60,29 @@ public class RatedActivity extends AppCompatActivity {
         loadRatedRestaurants();
     }
 
+    // You can only rate a place you booked, so the booked list already has every rated one
     private void loadRatedRestaurants() {
-        ratedRestaurants = DataGenerator.getRatedRestaurants();
+        final int thisRequest = ++requestNumber;
+
+        reservationDAO.getReservations(new DataCallback<ArrayList<Restaurant>>() {
+            @Override
+            public void onSuccess(ArrayList<Restaurant> booked) {
+                if (thisRequest == requestNumber) {
+                    showRatedRestaurants(booked);
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if (thisRequest == requestNumber) {
+                    Toast.makeText(RatedActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    private void showRatedRestaurants(ArrayList<Restaurant> booked) {
+        ratedRestaurants = booked;
 
         // Empty state
         if (ratedRestaurants.isEmpty()) {
