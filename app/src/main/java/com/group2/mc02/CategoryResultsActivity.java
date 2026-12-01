@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -35,6 +36,10 @@ public class CategoryResultsActivity extends AppCompatActivity {
     RestaurantDAO restaurantDAO;
     String cuisine = "All";
     int sortMode = 0;
+
+    // Goes up every time we ask Firebase for a new list, so an older slow
+    // answer can't replace a newer one (ex. typing a search quickly)
+    int requestNumber = 0;
 
     // Filters: 0 = Any. priceFilter 1-3 matches the number of ₱ signs.
     int priceFilter = 0;
@@ -162,7 +167,46 @@ public class CategoryResultsActivity extends AppCompatActivity {
     }
 
     private void loadRestaurants() {
-        restaurants = restaurantDAO.search(SearchEt.getText().toString(), cuisine);
+        final int thisRequest = ++requestNumber;
+        LocationTv.setText("Loading places near Taft / Manila...");
+
+        restaurantDAO.search(SearchEt.getText().toString(), cuisine,
+                new DataCallback<ArrayList<Restaurant>>() {
+                    @Override
+                    public void onSuccess(ArrayList<Restaurant> found) {
+                        // Fill in the star, reserved and rated badges for this user
+                        restaurantDAO.applyUserState(found, new DataCallback<ArrayList<Restaurant>>() {
+                            @Override
+                            public void onSuccess(ArrayList<Restaurant> withState) {
+                                if (thisRequest == requestNumber) {
+                                    showRestaurants(withState);
+                                }
+                            }
+
+                            @Override
+                            public void onError(String message) {
+                                showError(thisRequest, message);
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        showError(thisRequest, message);
+                    }
+                });
+    }
+
+    private void showError(int request, String message) {
+        if (request != requestNumber) {
+            return;
+        }
+        LocationTv.setText("Couldn't load places");
+        Toast.makeText(CategoryResultsActivity.this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void showRestaurants(ArrayList<Restaurant> found) {
+        restaurants = found;
 
         // Apply filters (keep only the restaurants that match)
         ArrayList<Restaurant> filtered = new ArrayList<Restaurant>();

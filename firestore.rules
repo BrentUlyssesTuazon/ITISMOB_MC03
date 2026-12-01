@@ -1,0 +1,104 @@
+rules_version = '2';
+
+// LunchBook Firestore rules
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+//
+// - Everyone has to be logged in to read anything
+// - The restaurant catalog is read only, except for the admin account (used by CatalogSeeder)
+// - A user can only see and change their own stuff under users/{uid}
+// - A rating is only accepted if the user has a reservation at that restaurant
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // uid of admin@lunchbook.com, copy it from Authentication > Users after registering it
+    function isAdmin() {
+      return signedIn() && request.auth.uid == 'ADMIN_UID_HERE';
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    // the field's number has to match the document id, ex. favorites/5 has restaurantId 5
+    function idMatches(field, docId) {
+      return data()[field] is int && string(data()[field]) == docId;
+    }
+
+    match /restaurants/{restaurantId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+          && data().keys().hasOnly(['fullName', 'birthday', 'email', 'createdAt'])
+          && data().fullName is string
+          && data().fullName.size() > 0
+          && data().fullName.size() <= 100
+          && data().birthday is string
+          && data().email == request.auth.token.email;
+      allow delete: if false;
+
+      match /favorites/{restaurantId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+            && data().keys().hasOnly(['restaurantId', 'addedAt'])
+            && idMatches('restaurantId', restaurantId);
+      }
+
+      match /triedDishes/{menuItemId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+            && data().keys().hasOnly(['menuItemId', 'triedAt'])
+            && idMatches('menuItemId', menuItemId);
+      }
+
+      match /reservations/{reservationId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+            && data().keys().hasOnly(['restaurantId', 'date', 'time', 'partySize', 'createdAt'])
+            && data().restaurantId is int
+            && data().date is string
+            && data().date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && data().time is string
+            && data().time.matches('^[0-9]{2}:[0-9]{2}$')
+            && data().partySize is int
+            && data().partySize >= 1
+            && data().partySize <= 20;
+        allow update: if false;
+      }
+
+      // Written in the same batch as a reservation, so it has to point to a real one
+      match /reservedRestaurants/{restaurantId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+            && data().keys().hasOnly(['restaurantId', 'reservationId'])
+            && idMatches('restaurantId', restaurantId)
+            && getAfter(/databases/$(database)/documents/users/$(uid)/reservations/$(data().reservationId)).data.restaurantId
+                == data().restaurantId;
+        allow delete: if false;
+      }
+
+      match /ratings/{restaurantId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+            && data().keys().hasOnly(['restaurantId', 'stars', 'updatedAt'])
+            && idMatches('restaurantId', restaurantId)
+            && data().stars is int
+            && data().stars >= 1
+            && data().stars <= 5
+            && exists(/databases/$(database)/documents/users/$(uid)/reservedRestaurants/$(restaurantId));
+      }
+    }
+  }
+}

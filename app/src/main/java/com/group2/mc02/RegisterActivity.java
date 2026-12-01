@@ -32,7 +32,7 @@ public class RegisterActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
 
-        userDAO = new UserDAO(this);
+        userDAO = new UserDAO();
 
         // Connect variables to XML views
         FullNameEt = findViewById(R.id.fullNameEt);
@@ -83,31 +83,31 @@ public class RegisterActivity extends AppCompatActivity {
                     return;
                 }
 
-                if (userDAO.isEmailTaken(email)) {
-                    Toast.makeText(RegisterActivity.this,
-                            "That email is already registered. Please log in instead.",
-                            Toast.LENGTH_SHORT).show();
-                    return;
-                }
+                setLoading(true);
 
-                long userId = userDAO.register(fullName, birthday, email, password);
-                if (userId == -1) {
-                    Toast.makeText(RegisterActivity.this,
-                            "Something went wrong, please try again",
-                            Toast.LENGTH_SHORT).show();
-                    return;
-                }
+                // Firebase also checks if the email is taken and tells us in onError
+                final String name = fullName;
+                userDAO.register(fullName, birthday, email, password, new DataCallback<String>() {
+                    @Override
+                    public void onSuccess(String uid) {
+                        // Firebase logs the new user in right away
+                        PrefsHelper.saveFullName(RegisterActivity.this, name);
+                        Toast.makeText(RegisterActivity.this,
+                                "Account registered successfully",
+                                Toast.LENGTH_SHORT).show();
 
-                // Log the new user in right away
-                PrefsHelper.saveUserId(RegisterActivity.this, userId);
-                Toast.makeText(RegisterActivity.this,
-                        "Account registered successfully",
-                        Toast.LENGTH_SHORT).show();
+                        Intent i = new Intent(RegisterActivity.this, HomeActivity.class);
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(i);
+                        finish();
+                    }
 
-                Intent i = new Intent(RegisterActivity.this, HomeActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(i);
-                finish();
+                    @Override
+                    public void onError(String message) {
+                        setLoading(false);
+                        Toast.makeText(RegisterActivity.this, message, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
         });
 
@@ -123,6 +123,12 @@ public class RegisterActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void setLoading(boolean loading) {
+        RegisterBtn.setEnabled(!loading);
+        BackBtn.setEnabled(!loading);
+        RegisterBtn.setText(loading ? "CREATING ACCOUNT..." : "REGISTER ACCOUNT");
     }
 
     private void showDatePicker() {
