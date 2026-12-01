@@ -167,9 +167,10 @@ public class RestaurantDAO {
 
                         Map<Integer, Integer> stars = new HashMap<Integer, Integer>();
                         for (QueryDocumentSnapshot doc : rateTask.getResult()) {
+                            Long restaurantId = doc.getLong(RatingDAO.FIELD_RESTAURANT_ID);
                             Long value = doc.getLong(RatingDAO.FIELD_STARS);
-                            if (value != null) {
-                                stars.put(Integer.parseInt(doc.getId()), value.intValue());
+                            if (restaurantId != null && value != null) {
+                                stars.put(restaurantId.intValue(), value.intValue());
                             }
                         }
 

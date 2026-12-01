@@ -69,6 +69,13 @@ public class RegisterActivity extends AppCompatActivity {
                     return;
                 }
 
+                if (fullName.length() > 100) {
+                    Toast.makeText(RegisterActivity.this,
+                            "Name is too long",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
                 if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                     Toast.makeText(RegisterActivity.this,
                             "Please enter a valid email",

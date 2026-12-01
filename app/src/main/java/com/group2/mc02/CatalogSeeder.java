@@ -8,6 +8,7 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
@@ -31,8 +32,9 @@ public class CatalogSeeder {
     public static void seedIfEmpty() {
         final CollectionReference catalog = FirebaseHelper.db().collection(FirebaseHelper.COL_RESTAURANTS);
 
-        // limit(1) so we don't download everything just to check
-        catalog.limit(1).get()
+        // limit(1) so we don't download everything just to check.
+        // Ask the server, not the offline cache, or an empty cache would look like an empty catalog.
+        catalog.limit(1).get(Source.SERVER)
                 .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
                     @Override
                     public void onSuccess(QuerySnapshot snapshot) {

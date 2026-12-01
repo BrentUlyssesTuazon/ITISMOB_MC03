@@ -22,13 +22,13 @@ public class UserDAO {
     public static final String FIELD_CREATED_AT = "createdAt";
 
     // Creates the account and its profile. Returns the new user's uid.
-    public void register(final String fullName, final String birthday, final String email,
+    public void register(final String fullName, final String birthday, String email,
                          String password, final DataCallback<String> callback) {
         FirebaseHelper.auth().createUserWithEmailAndPassword(email.trim(), password)
                 .addOnSuccessListener(new OnSuccessListener<AuthResult>() {
                     @Override
                     public void onSuccess(AuthResult result) {
-                        saveProfile(result.getUser(), fullName, birthday, email, callback);
+                        saveProfile(result.getUser(), fullName, birthday, callback);
                     }
                 })
                 .addOnFailureListener(new OnFailureListener() {
@@ -40,11 +40,12 @@ public class UserDAO {
     }
 
     private void saveProfile(final FirebaseUser user, String fullName, String birthday,
-                             String email, final DataCallback<String> callback) {
+                             final DataCallback<String> callback) {
         Map<String, Object> profile = new HashMap<String, Object>();
         profile.put(FIELD_FULL_NAME, fullName);
         profile.put(FIELD_BIRTHDAY, birthday);
-        profile.put(FIELD_EMAIL, email.trim().toLowerCase());
+        // Use the email Firebase saved, the rules check it against the login token
+        profile.put(FIELD_EMAIL, user.getEmail());
         profile.put(FIELD_CREATED_AT, FieldValue.serverTimestamp());
 
         FirebaseHelper.userDoc(user.getUid()).set(profile)

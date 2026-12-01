@@ -46,6 +46,7 @@ service cloud.firestore {
           && data().fullName.size() > 0
           && data().fullName.size() <= 100
           && data().birthday is string
+          && data().birthday.size() <= 20
           && data().email == request.auth.token.email;
       allow delete: if false;
 
@@ -63,8 +64,9 @@ service cloud.firestore {
             && idMatches('menuItemId', menuItemId);
       }
 
+      // No cancelling yet, so no delete (the marker below would point to nothing)
       match /reservations/{reservationId} {
-        allow read, delete: if isOwner(uid);
+        allow read: if isOwner(uid);
         allow create: if isOwner(uid)
             && data().keys().hasOnly(['restaurantId', 'date', 'time', 'partySize', 'createdAt'])
             && data().restaurantId is int
@@ -75,7 +77,7 @@ service cloud.firestore {
             && data().partySize is int
             && data().partySize >= 1
             && data().partySize <= 20;
-        allow update: if false;
+        allow update, delete: if false;
       }
 
       // Written in the same batch as a reservation, so it has to point to a real one
