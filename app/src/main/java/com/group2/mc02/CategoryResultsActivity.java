@@ -32,6 +32,7 @@ public class CategoryResultsActivity extends AppCompatActivity {
 
     ArrayList<Restaurant> restaurants;
     RestaurantAdapter adapter;
+    RestaurantDAO restaurantDAO;
     String cuisine = "All";
     int sortMode = 0;
 
@@ -47,6 +48,8 @@ public class CategoryResultsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_category_results);
+
+        restaurantDAO = new RestaurantDAO(this);
 
         // Read the cuisine sent by HomeActivity
         String selectedCuisine = getIntent().getStringExtra(CUISINE_KEY);
@@ -159,7 +162,7 @@ public class CategoryResultsActivity extends AppCompatActivity {
     }
 
     private void loadRestaurants() {
-        restaurants = DataGenerator.searchRestaurants(SearchEt.getText().toString(), cuisine);
+        restaurants = restaurantDAO.search(SearchEt.getText().toString(), cuisine);
 
         // Apply filters (keep only the restaurants that match)
         ArrayList<Restaurant> filtered = new ArrayList<Restaurant>();
