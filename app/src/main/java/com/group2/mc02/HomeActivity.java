@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +20,9 @@ public class HomeActivity extends AppCompatActivity {
     Button ChineseBtn, DessertsBtn, IndianBtn, FilipinoBtn, JapaneseBtn;
     Button StreetFoodBtn, KoreanBtn, ThaiBtn, MexicanBtn, AllRestaurantsBtn;
     Button LogoutBtn;
+
+    // -1 until the catalog has loaded
+    int openNow = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,13 +46,15 @@ public class HomeActivity extends AppCompatActivity {
         AllRestaurantsBtn = findViewById(R.id.allRestaurantsBtn);
         LogoutBtn = findViewById(R.id.logoutBtn);
 
-        // Greet the logged in user
-        UserDAO userDAO = new UserDAO(this);
-        String fullName = userDAO.getFullName(PrefsHelper.getUserId(this));
+        // Upload the restaurant catalog if Firestore is still empty (debug builds only,
+        // and the rules only allow the admin account to do it)
+        if (BuildConfig.DEBUG) {
+            CatalogSeeder.seedIfEmpty();
+        }
 
-        RestaurantDAO restaurantDAO = new RestaurantDAO(this);
-        WelcomeTv.setText("Welcome, " + fullName + "! "
-                + restaurantDAO.getOpenCount() + " spots near Taft are open now.");
+        // Greet the logged in user. Show the saved name right away, then refresh from Firebase.
+        showWelcome(PrefsHelper.getFullName(this));
+        loadWelcome();
 
         // Declare Button Clicks for the cuisine categories
         ChineseBtn.setOnClickListener(new View.OnClickListener() {
@@ -136,6 +142,42 @@ public class HomeActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void loadWelcome() {
+        new UserDAO().getFullName(new DataCallback<String>() {
+            @Override
+            public void onSuccess(String fullName) {
+                PrefsHelper.saveFullName(HomeActivity.this, fullName);
+                showWelcome(fullName);
+            }
+
+            @Override
+            public void onError(String message) {
+                // Keep showing the saved name
+            }
+        });
+
+        new RestaurantDAO(this).getOpenCount(new DataCallback<Integer>() {
+            @Override
+            public void onSuccess(Integer openCount) {
+                openNow = openCount;
+                showWelcome(PrefsHelper.getFullName(HomeActivity.this));
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(HomeActivity.this, message, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void showWelcome(String fullName) {
+        String greeting = fullName.isEmpty() ? "Welcome!" : "Welcome, " + fullName + "!";
+        if (openNow >= 0) {
+            greeting += " " + openNow + " spots near Taft are open now.";
+        }
+        WelcomeTv.setText(greeting);
     }
 
     private void openCategory(String cuisineName) {

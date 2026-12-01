@@ -27,15 +27,13 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Skip the login screen if the user never logged out
-        if (PrefsHelper.isLoggedIn(this)) {
-            Intent i = new Intent(MainActivity.this, HomeActivity.class);
-            startActivity(i);
-            finish();
+        userDAO = new UserDAO();
+
+        // Firebase remembers the login, so skip this screen if they never logged out
+        if (userDAO.isLoggedIn()) {
+            goToHome();
             return;
         }
-
-        userDAO = new UserDAO(this);
 
         // Connect variables to XML views
         UserNameEt = findViewById(R.id.userNameEt);
@@ -59,24 +57,25 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
 
-                // Check credentials and give feedback
-                long userId = userDAO.login(email, password);
-                if (userId != -1) {
-                    // Remember who is logged in
-                    PrefsHelper.saveUserId(MainActivity.this, userId);
+                // Disable the buttons so they can't be tapped twice while waiting
+                setLoading(true);
 
-                    Toast.makeText(MainActivity.this,
-                            "Login Successful",
-                            Toast.LENGTH_SHORT).show();
+                // Check credentials with Firebase and give feedback
+                userDAO.login(email, password, new DataCallback<String>() {
+                    @Override
+                    public void onSuccess(String uid) {
+                        Toast.makeText(MainActivity.this,
+                                "Login Successful",
+                                Toast.LENGTH_SHORT).show();
+                        goToHome();
+                    }
 
-                    Intent i = new Intent(MainActivity.this, HomeActivity.class);
-                    startActivity(i);
-                    finish();
-                } else {
-                    Toast.makeText(MainActivity.this,
-                            "Invalid Credentials",
-                            Toast.LENGTH_SHORT).show();
-                }
+                    @Override
+                    public void onError(String message) {
+                        setLoading(false);
+                        Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
         });
 
@@ -93,5 +92,17 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void setLoading(boolean loading) {
+        LoginBtn.setEnabled(!loading);
+        RegisterBtn.setEnabled(!loading);
+        LoginBtn.setText(loading ? "LOGGING IN..." : "LOGIN");
+    }
+
+    private void goToHome() {
+        Intent i = new Intent(MainActivity.this, HomeActivity.class);
+        startActivity(i);
+        finish();
     }
 }

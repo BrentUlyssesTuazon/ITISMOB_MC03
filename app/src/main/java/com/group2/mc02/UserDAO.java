@@ -1,112 +1,120 @@
 package com.group2.mc02;
 
-import android.content.ContentValues;
-import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
+import androidx.annotation.NonNull;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 
+import java.util.HashMap;
+import java.util.Map;
+
+// Accounts use Firebase Auth (email + password), so the password is never stored by us.
+// The profile (name, birthday) is saved in Firestore under users/{uid}.
 public class UserDAO {
 
-    private final DBHelper helper;
+    public static final String FIELD_FULL_NAME = "fullName";
+    public static final String FIELD_BIRTHDAY = "birthday";
+    public static final String FIELD_EMAIL = "email";
+    public static final String FIELD_CREATED_AT = "createdAt";
 
-    public UserDAO(Context ctx) {
-        this.helper = new DBHelper(ctx);
+    // Creates the account and its profile. Returns the new user's uid.
+    public void register(final String fullName, final String birthday, String email,
+                         String password, final DataCallback<String> callback) {
+        FirebaseHelper.auth().createUserWithEmailAndPassword(email.trim(), password)
+                .addOnSuccessListener(new OnSuccessListener<AuthResult>() {
+                    @Override
+                    public void onSuccess(AuthResult result) {
+                        saveProfile(result.getUser(), fullName, birthday, callback);
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        callback.onError(FirebaseHelper.friendlyMessage(e));
+                    }
+                });
     }
 
-    // Returns the new user's id, or -1 if it failed
-    public long register(String fullName, String birthday, String email, String password) {
-        SQLiteDatabase db = helper.getWritableDatabase();
-        try {
-            ContentValues cv = new ContentValues();
-            cv.put(DBHelper.COL_FULL_NAME, fullName);
-            cv.put(DBHelper.COL_BIRTHDAY, birthday);
-            cv.put(DBHelper.COL_EMAIL, email.trim().toLowerCase());
-            cv.put(DBHelper.COL_PASSWORD_HASH, hashPassword(password));
+    private void saveProfile(final FirebaseUser user, String fullName, String birthday,
+                             final DataCallback<String> callback) {
+        Map<String, Object> profile = new HashMap<String, Object>();
+        profile.put(FIELD_FULL_NAME, fullName);
+        profile.put(FIELD_BIRTHDAY, birthday);
+        // Use the email Firebase saved, the rules check it against the login token
+        profile.put(FIELD_EMAIL, user.getEmail());
+        profile.put(FIELD_CREATED_AT, FieldValue.serverTimestamp());
 
-            // insert returns -1 if it fails (ex. email already exists since it's UNIQUE)
-            return db.insert(DBHelper.TABLE_USERS, null, cv);
-        } finally {
-            db.close();
-        }
+        FirebaseHelper.userDoc(user.getUid()).set(profile)
+                .addOnSuccessListener(new OnSuccessListener<Void>() {
+                    @Override
+                    public void onSuccess(Void unused) {
+                        callback.onSuccess(user.getUid());
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        // Don't leave an account with no profile behind, delete it so they can retry
+                        user.delete();
+                        callback.onError(FirebaseHelper.friendlyMessage(e));
+                    }
+                });
     }
 
-    // Returns the user's id if email + password match, otherwise -1
-    public long login(String email, String password) {
-        SQLiteDatabase db = helper.getReadableDatabase();
-        Cursor c = null;
-        try {
-            c = db.query(DBHelper.TABLE_USERS,
-                    new String[]{DBHelper.COL_ID},
-                    DBHelper.COL_EMAIL + " = ? AND " + DBHelper.COL_PASSWORD_HASH + " = ?",
-                    new String[]{email.trim().toLowerCase(), hashPassword(password)},
-                    null, null, null);
-
-            if (c.moveToFirst()) {
-                return c.getLong(0);
-            }
-            return -1;
-        } finally {
-            if (c != null) c.close();
-            db.close();
-        }
+    // Returns the uid if email + password are correct
+    public void login(String email, String password, final DataCallback<String> callback) {
+        FirebaseHelper.auth().signInWithEmailAndPassword(email.trim(), password)
+                .addOnSuccessListener(new OnSuccessListener<AuthResult>() {
+                    @Override
+                    public void onSuccess(AuthResult result) {
+                        callback.onSuccess(result.getUser().getUid());
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        callback.onError(FirebaseHelper.friendlyMessage(e));
+                    }
+                });
     }
 
-    public boolean isEmailTaken(String email) {
-        SQLiteDatabase db = helper.getReadableDatabase();
-        Cursor c = null;
-        try {
-            c = db.query(DBHelper.TABLE_USERS,
-                    new String[]{DBHelper.COL_ID},
-                    DBHelper.COL_EMAIL + " = ?",
-                    new String[]{email.trim().toLowerCase()},
-                    null, null, null);
-
-            return c.moveToFirst();
-        } finally {
-            if (c != null) c.close();
-            db.close();
-        }
+    // Firebase remembers the login even after the app is closed
+    public boolean isLoggedIn() {
+        return FirebaseHelper.currentUid() != null;
     }
 
-    // Returns "" if the user doesn't exist
-    public String getFullName(long userId) {
-        SQLiteDatabase db = helper.getReadableDatabase();
-        Cursor c = null;
-        try {
-            c = db.query(DBHelper.TABLE_USERS,
-                    new String[]{DBHelper.COL_FULL_NAME},
-                    DBHelper.COL_ID + " = ?",
-                    new String[]{String.valueOf(userId)},
-                    null, null, null);
-
-            if (c.moveToFirst()) {
-                return c.getString(0);
-            }
-            return "";
-        } finally {
-            if (c != null) c.close();
-            db.close();
-        }
+    public void logout() {
+        FirebaseHelper.auth().signOut();
     }
 
-    // We don't save the actual password, only its SHA-256 hash (as hex)
-    public static String hashPassword(String password) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] bytes = md.digest(password.getBytes(StandardCharsets.UTF_8));
-
-            StringBuilder hex = new StringBuilder();
-            for (int i = 0; i < bytes.length; i++) {
-                hex.append(String.format("%02x", bytes[i]));
-            }
-            return hex.toString();
-        } catch (NoSuchAlgorithmException e) {
-            // Every Android phone has SHA-256 so this shouldn't happen
-            throw new RuntimeException(e);
+    // Name of the logged in user, "" if the profile is missing
+    public void getFullName(final DataCallback<String> callback) {
+        String uid = FirebaseHelper.currentUid();
+        if (uid == null) {
+            callback.onError(FirebaseHelper.NOT_LOGGED_IN);
+            return;
         }
+
+        FirebaseHelper.userDoc(uid).get()
+                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                    @Override
+                    public void onSuccess(DocumentSnapshot doc) {
+                        String name = doc.getString(FIELD_FULL_NAME);
+                        if (name == null) {
+                            name = "";
+                        }
+                        callback.onSuccess(name);
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        callback.onError(FirebaseHelper.friendlyMessage(e));
+                    }
+                });
     }
 }
