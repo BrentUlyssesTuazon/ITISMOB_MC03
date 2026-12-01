@@ -43,8 +43,9 @@ public class HomeActivity extends AppCompatActivity {
         LogoutBtn = findViewById(R.id.logoutBtn);
 
         // Greet the logged in user
+        RestaurantDAO restaurantDAO = new RestaurantDAO(this);
         WelcomeTv.setText("Welcome, " + DataGenerator.getCurrentUserName() + "! "
-                + DataGenerator.getOpenRestaurantCount() + " spots near Taft are open now.");
+                + restaurantDAO.getOpenCount() + " spots near Taft are open now.");
 
         // Declare Button Clicks for the cuisine categories
         ChineseBtn.setOnClickListener(new View.OnClickListener() {
