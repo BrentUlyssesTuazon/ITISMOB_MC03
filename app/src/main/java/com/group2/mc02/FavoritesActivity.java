@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,13 +29,19 @@ public class FavoritesActivity extends AppCompatActivity
 
     ArrayList<Restaurant> favorites;
     RestaurantAdapter adapter;
+    FavoriteDAO favoriteDAO;
     boolean sortByDistance = true;
+
+    // Same idea as CategoryResultsActivity, only the newest load gets shown
+    int requestNumber = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_favorites);
+
+        favoriteDAO = new FavoriteDAO(this);
 
         // Connect variables to XML views
         EmptyTv = findViewById(R.id.emptyTv);
@@ -56,7 +63,7 @@ public class FavoritesActivity extends AppCompatActivity
                     SortBtn.setText("Sort: Open Now");
                 }
 
-                loadFavorites();
+                showFavorites();
             }
         });
 
@@ -77,7 +84,32 @@ public class FavoritesActivity extends AppCompatActivity
     }
 
     private void loadFavorites() {
-        favorites = DataGenerator.getFavoriteRestaurants();
+        final int thisRequest = ++requestNumber;
+
+        favoriteDAO.getFavorites(new DataCallback<ArrayList<Restaurant>>() {
+            @Override
+            public void onSuccess(ArrayList<Restaurant> result) {
+                if (thisRequest != requestNumber) {
+                    return;
+                }
+                favorites = result;
+                showFavorites();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (thisRequest == requestNumber) {
+                    Toast.makeText(FavoritesActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    private void showFavorites() {
+        // Still loading
+        if (favorites == null) {
+            return;
+        }
 
         if (sortByDistance) {
             // Distance, nearest first

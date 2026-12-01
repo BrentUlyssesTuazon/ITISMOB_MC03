@@ -30,8 +30,6 @@ public class HomeActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_home);
 
-        DataGenerator.initializeData();
-
         // Connect variables to XML views
         WelcomeTv = findViewById(R.id.welcomeTv);
         ChineseBtn = findViewById(R.id.chineseBtn);

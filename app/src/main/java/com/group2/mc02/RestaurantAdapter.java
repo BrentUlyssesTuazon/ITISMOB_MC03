@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -52,13 +53,33 @@ public class RestaurantAdapter extends RecyclerView.Adapter<RestaurantViewHolder
         // When the star is tapped, add or remove the restaurant from favorites
         holder.favoriteBtn.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) {
-                DataGenerator.toggleFavorite(restaurant.getId());
-                holder.bindData(restaurant);
+            public void onClick(final View view) {
+                // So a second tap doesn't fire while Firebase is still saving
+                holder.favoriteBtn.setEnabled(false);
 
-                if (listener != null) {
-                    listener.onFavoriteChanged();
-                }
+                new FavoriteDAO(view.getContext()).toggle(restaurant.getId(), new DataCallback<Boolean>() {
+                    @Override
+                    public void onSuccess(Boolean isFavorite) {
+                        restaurant.setFavorite(isFavorite);
+                        holder.favoriteBtn.setEnabled(true);
+
+                        // The row might be showing a different restaurant by now if the list scrolled
+                        int position = holder.getBindingAdapterPosition();
+                        if (position != RecyclerView.NO_POSITION) {
+                            notifyItemChanged(position);
+                        }
+
+                        if (listener != null) {
+                            listener.onFavoriteChanged();
+                        }
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        holder.favoriteBtn.setEnabled(true);
+                        Toast.makeText(view.getContext(), message, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
         });
     }
