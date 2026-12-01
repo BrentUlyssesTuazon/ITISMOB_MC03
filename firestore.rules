@@ -21,7 +21,7 @@ service cloud.firestore {
 
     // uid of admin@lunchbook.com, copy it from Authentication > Users after registering it
     function isAdmin() {
-      return signedIn() && request.auth.uid == 'ADMIN_UID_HERE';
+      return signedIn() && request.auth.uid == 'L9FJDRZambQWS5pZ2cTpVat6JxW2';
     }
 
     function data() {
