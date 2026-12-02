@@ -78,7 +78,7 @@ public class CategoryResultsActivity extends AppCompatActivity {
         if (cuisine.equals("All")) {
             CategoryTitleTv.setText("All Restaurants");
         } else {
-            CategoryTitleTv.setText(cuisine + " Restaurants");
+            CategoryTitleTv.setText(cuisine);
         }
 
         // Tell how it arranges the rows

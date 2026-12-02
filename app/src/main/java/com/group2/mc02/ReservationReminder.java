@@ -1,5 +1,6 @@
 package com.group2.mc02;
 
+import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -18,6 +19,10 @@ public class ReservationReminder {
     public static final String CHANNEL_ID = "reservation_reminders";
     public static final String EXTRA_NAME = "REMINDER_RESTAURANT_NAME";
     public static final String EXTRA_TIME = "REMINDER_TIME_TEXT";
+    public static final String EXTRA_REMINDER_ID = "REMINDER_ID";
+
+    // On newer Android the reminder can be at most this many minutes late
+    public static final int WINDOW_MINUTES = 10;
 
     // How long before the reservation we remind the user
     public static final int MINUTES_BEFORE = 60;
@@ -34,6 +39,8 @@ public class ReservationReminder {
     }
 
     // date looks like 2026-12-05, time looks like 14:30
+    // canScheduleExactAlarms() is checked before the exact alarm, lint just can't tell
+    @SuppressLint("MissingPermission")
     public static void schedule(Context context, int restaurantId, String restaurantName,
                                 String date, String time) {
         createChannel(context);
@@ -55,17 +62,30 @@ public class ReservationReminder {
             String niceTime = new SimpleDateFormat("h:mm a", Locale.US)
                     .format(reservation.getTime());
 
+            // Each reservation gets its own id, so 2 bookings at the same place both get reminded
+            int reminderId = (restaurantId + " " + date + " " + time).hashCode();
+
             Intent intent = new Intent(context, ReminderReceiver.class);
             intent.putExtra(RestaurantDetailActivity.RESTAURANT_ID_KEY, restaurantId);
+            intent.putExtra(EXTRA_REMINDER_ID, reminderId);
             intent.putExtra(EXTRA_NAME, restaurantName);
             intent.putExtra(EXTRA_TIME, niceTime);
 
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, restaurantId,
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(context, reminderId,
                     intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             AlarmManager alarmManager =
                     (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent);
+
+            // setAndAllowWhileIdle let Android push the alarm up to an hour late,
+            // so the reminder could show up right at the reservation time.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent);
+            } else {
+                // Android 12+ without exact alarms: it can still be late, but at most 10 minutes
+                alarmManager.setWindow(AlarmManager.RTC_WAKEUP, triggerAt,
+                        WINDOW_MINUTES * 60 * 1000L, pendingIntent);
+            }
         } catch (Exception e) {
             // If anything is wrong with the date or time, skip the reminder instead of crashing
         }
