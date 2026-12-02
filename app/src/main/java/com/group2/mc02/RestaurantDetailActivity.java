@@ -4,6 +4,7 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -42,7 +43,7 @@ public class RestaurantDetailActivity extends AppCompatActivity {
     TextView DetailDistanceTv, DetailPriceTv, DetailStatusTv, DetailHoursTv;
     TextView ReservationStatusTv, UserRatingTv;
     Button Rate1Btn, Rate2Btn, Rate3Btn, Rate4Btn, Rate5Btn;
-    Button ReserveBtn, FavoriteBtn, BackBtn;
+    Button ReserveBtn, FavoriteBtn, BackBtn, DirectionsBtn;
     RecyclerView MenuRv;
 
     Restaurant currentRestaurant;
@@ -150,6 +151,23 @@ public class RestaurantDetailActivity extends AppCompatActivity {
             }
         });
 
+        DirectionsBtn = findViewById(R.id.directionsBtn);
+        DirectionsBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (currentRestaurant == null) {
+                    return;
+                }
+                String url = "https://www.google.com/maps/search/?api=1&query="
+                        + Uri.encode(currentRestaurant.getLocationAddress());
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    Toast.makeText(RestaurantDetailActivity.this,
+                            "Couldn't open Google Maps", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
         // Bottom navigation
         NavHelper.setupBottomNav(this, null);
 
