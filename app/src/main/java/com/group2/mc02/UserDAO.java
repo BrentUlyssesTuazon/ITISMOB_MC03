@@ -91,6 +91,24 @@ public class UserDAO {
         FirebaseHelper.auth().signOut();
     }
 
+    // Firebase emails a link where the user can set a new password.
+    // Firebase doesn't say if the email has no account (so nobody can check who's registered).
+    public void sendPasswordReset(String email, final DataCallback<Void> callback) {
+        FirebaseHelper.auth().sendPasswordResetEmail(email.trim())
+                .addOnSuccessListener(new OnSuccessListener<Void>() {
+                    @Override
+                    public void onSuccess(Void unused) {
+                        callback.onSuccess(null);
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        callback.onError(FirebaseHelper.friendlyMessage(e));
+                    }
+                });
+    }
+
     // Name of the logged in user, "" if the profile is missing
     public void getFullName(final DataCallback<String> callback) {
         String uid = FirebaseHelper.currentUid();
