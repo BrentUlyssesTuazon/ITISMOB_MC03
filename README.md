@@ -54,7 +54,7 @@ The Firestore rules are in firestore.rules. Basically you have to be logged in, 
 If you change firestore.rules you also have to paste it in the Firebase console (Firestore > Rules) and publish, editing the file alone doesn't do anything.
 
 ## Restaurant list
-The restaurants are already in Firestore. CatalogSeeder has the same data and only uploads it if the restaurants collection is empty, and only the admin account can do that (ask Brent). To change a restaurant just edit it in the Firebase console.
+The restaurants are already in Firestore, so there's nothing to upload. To change a restaurant just edit it in the Firebase console.
 
 ## If something's wrong
 - "No internet connection" - check the emulator has internet
