@@ -16,7 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 public class HomeActivity extends AppCompatActivity {
 
     // Declare UI Widgets
-    TextView WelcomeTv;
+    TextView WelcomeTv, WeatherIconTv, WeatherTempTv, WeatherDescTv, WeatherTipTv;
     Button ChineseBtn, DessertsBtn, IndianBtn, FilipinoBtn, JapaneseBtn;
     Button StreetFoodBtn, KoreanBtn, ThaiBtn, MexicanBtn, AllRestaurantsBtn;
     Button LogoutBtn;
@@ -53,6 +53,29 @@ public class HomeActivity extends AppCompatActivity {
         // Greet the logged in user. Show the saved name right away, then refresh from Firebase.
         showWelcome(PrefsHelper.getFullName(this));
         loadWelcome();
+
+
+        WeatherIconTv = findViewById(R.id.weatherIconTv);
+        WeatherTempTv = findViewById(R.id.weatherTempTv);
+        WeatherDescTv = findViewById(R.id.weatherDescTv);
+        WeatherTipTv = findViewById(R.id.weatherTipTv);
+        WeatherFetcher.fetch(new WeatherFetcher.Listener() {
+            @Override
+            public void onResult(String icon, String temp, String description, String tip) {
+                WeatherIconTv.setText(icon);
+                WeatherTempTv.setText(temp);
+                WeatherDescTv.setText(description);
+                WeatherTipTv.setText(tip);
+            }
+
+            @Override
+            public void onFailure() {
+                WeatherIconTv.setText("📡");
+                WeatherTempTv.setText("Weather unavailable");
+                WeatherDescTv.setText("Check your internet connection");
+                WeatherTipTv.setText("You can still browse every restaurant");
+            }
+        });
 
         // Declare Button Clicks for the cuisine categories
         ChineseBtn.setOnClickListener(new View.OnClickListener() {
