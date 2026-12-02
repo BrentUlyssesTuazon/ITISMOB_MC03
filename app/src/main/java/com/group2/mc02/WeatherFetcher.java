@@ -51,11 +51,15 @@ public class WeatherFetcher {
                             .getJSONObject("current_weather");
                     long temp = Math.round(current.getDouble("temperature"));
                     int code = current.getInt("weathercode");
+                    // open-meteo also says if it's day (1) or night (0) at Taft
+                    boolean isNight = current.optInt("is_day", 1) == 0;
 
-                    final String icon = iconFor(code);
+                    final String icon = (isNight && code <= 3) ? "\uD83C\uDF19" : iconFor(code);
                     final String tempText = temp + "\u00B0C";
                     final String desc = "Taft, Manila \u2022 " + describe(code);
-                    final String tip = tipFor(code, temp);
+                    final String tip = isNight && code < 51
+                            ? "Late night? Check which spots are still open \uD83C\uDF19"
+                            : tipFor(code, temp);
 
                     mainHandler.post(new Runnable() {
                         @Override

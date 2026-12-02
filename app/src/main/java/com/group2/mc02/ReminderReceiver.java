@@ -30,12 +30,13 @@ public class ReminderReceiver extends BroadcastReceiver {
         int restaurantId = intent.getIntExtra(RestaurantDetailActivity.RESTAURANT_ID_KEY, 0);
         String name = intent.getStringExtra(ReservationReminder.EXTRA_NAME);
         String time = intent.getStringExtra(ReservationReminder.EXTRA_TIME);
+        int reminderId = intent.getIntExtra(ReservationReminder.EXTRA_REMINDER_ID, restaurantId);
 
         // Tapping the notification opens that restaurant
         Intent open = new Intent(context, RestaurantDetailActivity.class);
         open.putExtra(RestaurantDetailActivity.RESTAURANT_ID_KEY, restaurantId);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent tap = PendingIntent.getActivity(context, restaurantId, open,
+        PendingIntent tap = PendingIntent.getActivity(context, reminderId, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder =
@@ -47,6 +48,6 @@ public class ReminderReceiver extends BroadcastReceiver {
                         .setContentIntent(tap)
                         .setAutoCancel(true);
 
-        NotificationManagerCompat.from(context).notify(restaurantId, builder.build());
+        NotificationManagerCompat.from(context).notify(reminderId, builder.build());
     }
 }
