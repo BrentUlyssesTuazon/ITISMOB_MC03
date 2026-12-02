@@ -1,10 +1,13 @@
 package com.group2.mc02;
 
+import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -18,6 +21,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -67,6 +71,7 @@ public class RestaurantDetailActivity extends AppCompatActivity {
         favoriteDAO = new FavoriteDAO(this);
         reservationDAO = new ReservationDAO(this);
         ratingDAO = new RatingDAO();
+        askNotificationPermission();
 
         // Connect variables to XML views
         DetailImageIv = findViewById(R.id.detailImageIv);
@@ -352,6 +357,8 @@ public class RestaurantDetailActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(String reservationId) {
                         currentRestaurant.setReserved(true);
+                        ReservationReminder.schedule(RestaurantDetailActivity.this,
+                                currentRestaurant.getId(), currentRestaurant.getName(), date, time);
                         Toast.makeText(RestaurantDetailActivity.this,
                                 "Seat reserved at " + currentRestaurant.getName()
                                         + " on " + date + ", " + time + " for " + partySize,
@@ -399,6 +406,15 @@ public class RestaurantDetailActivity extends AppCompatActivity {
     }
 
     // Turns the buttons off while Firebase is saving
+    // Android 13+ asks the user before an app can show notifications
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
+        }
+    }
     private void setBusy(boolean isBusy) {
         busy = isBusy;
         FavoriteBtn.setEnabled(!isBusy);
