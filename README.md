@@ -1,47 +1,32 @@
-# ITISMOB_MC03 - LunchBook
-Main repository for our ITISMOB MCO submissions (Group 2).
+# LunchBook
+ITISMOB MCO3 - Group 2
 
-LunchBook is an Android app (Java) for finding food spots around Taft / Manila. You can browse restaurants by cuisine, search by restaurant or dish, filter by price and distance, save favorites, tick dishes you've tried, reserve a table and rate places you've booked.
+Android app (Java) for finding food spots around Taft. You can browse by cuisine, search restaurants or dishes, filter by price and distance, save favorites, mark dishes you've tried, reserve a seat and rate places you booked. Home also shows the weather at Taft, and you get a reminder before your reservation.
 
-## How to run
-1. Clone the repo and open the `ITISMOB_MC03` folder in Android Studio.
-2. Let Gradle sync. `app/google-services.json` is already in the repo, so Firebase is set up for you.
-3. Run on an emulator or phone (Android 7.0 / API 24 and up). **It needs internet** since all the data is on Firebase.
-4. Register an account on the first screen, then you're in.
+## Running it
+- open the ITISMOB_MC03 folder in Android Studio and let gradle sync
+- run on an emulator or phone, Android 7 (API 24) or newer
+- needs internet since everything is on Firebase
+- make an account on the register screen and log in
 
-## How Firebase works in the app
-We use 2 Firebase services (project `lunchbook-4ff25`):
+google-services.json is already in the repo so you don't need to set up Firebase yourself.
 
-- **Firebase Authentication** (email + password) handles accounts. We never save passwords ourselves. Firebase also remembers the login, so the app skips the login screen until you log out.
-- **Cloud Firestore** holds everything else: the restaurant list and each user's own stuff (favorites, tried dishes, reservations, ratings).
+## Firebase
+We use Firebase Auth for login (email + password) and Firestore for the data. Firebase also keeps you logged in until you press logout.
 
-Firestore keeps an offline cache, so screens you already opened still load if the internet drops for a bit.
-
-### Where the data is
+How the data is saved in Firestore:
 ```
-restaurants/{restaurantId}                         the catalog, each one has its menu inside as an array
-users/{uid}                                        fullName, birthday, email, createdAt
+restaurants/{id}                       the 10 restaurants, menu is inside each one
+users/{uid}                            name, birthday, email
 users/{uid}/favorites/{restaurantId}
-users/{uid}/triedDishes/{menuItemId}
-users/{uid}/reservations/{autoId}                  restaurantId, date (yyyy-MM-dd), time (HH:mm), partySize
-users/{uid}/reservedRestaurants/{restaurantId}     marker saved with a reservation, the rules check it before a rating
-users/{uid}/ratings/{restaurantId}                 stars (1 to 5)
+users/{uid}/triedDishes/{dishId}
+users/{uid}/reservations/{autoId}      restaurantId, date, time, partySize
+users/{uid}/reservedRestaurants/{restaurantId}
+users/{uid}/ratings/{restaurantId}     stars
 ```
-`{uid}` is the user id Firebase Auth gives each account. Since everything personal is under `users/{uid}`, each account only ever sees its own favorites, reservations and ratings.
+Each user's stuff is under their own uid so accounts don't see each other's favorites/reservations. reservedRestaurants is saved together with a reservation, it's what the rules check before letting you rate.
 
-### Code
-All the Firebase code is in the DAO classes, the Activities don't talk to Firebase directly.
-
-| Class | What it does |
-| --- | --- |
-| `FirebaseHelper` | collection names, gets the logged in uid, turns Firebase errors into messages we can show |
-| `UserDAO` | register, login, logout, get the user's name |
-| `RestaurantDAO` | read / search the catalog, `applyUserState` fills in the star, reserved, rating and tried flags for the logged in user |
-| `FavoriteDAO`, `TriedDishDAO`, `ReservationDAO`, `RatingDAO` | the user's own lists |
-| `CatalogSeeder` | uploads the restaurant list the first time (see below) |
-| `PrefsHelper` | only caches the user's name so Home can greet them right away |
-
-Firebase calls are **async**, they don't return the answer right away. Every DAO method takes a `DataCallback` and gives the result in `onSuccess` (or a message in `onError`). Both run on the main thread so you can update the UI inside them:
+All the Firebase code is in the DAO classes (UserDAO, RestaurantDAO, FavoriteDAO, TriedDishDAO, ReservationDAO, RatingDAO). The activities just call those. Firebase is async so the DAO methods take a DataCallback, put your UI code inside onSuccess:
 
 ```java
 new FavoriteDAO(this).toggle(restaurant.getId(), new DataCallback<Boolean>() {
@@ -56,29 +41,23 @@ new FavoriteDAO(this).toggle(restaurant.getId(), new DataCallback<Boolean>() {
     }
 });
 ```
-There's no userId parameter anywhere, the DAOs use whoever is logged in.
+No need to pass a user id, the DAOs use whoever is logged in.
 
-### Security rules
-The rules are in [`firestore.rules`](firestore.rules). Firebase checks them on the server, so they still apply even if someone changes the app:
+## Other stuff
+- WeatherFetcher gets the weather from open-meteo (free, no API key)
+- Get Directions opens the restaurant address in Google Maps
+- ReservationReminder + ReminderReceiver set an alarm and show a notification about an hour before the reservation
 
-- you have to be logged in to read anything
-- the restaurant list is read only (only the admin account can write it)
-- you can only read and change your own `users/{uid}` data
-- reservations need a proper date, time and a party size of 1 to 20, and can't be edited or deleted
-- you can only rate a restaurant you've reserved at
+## Rules
+The Firestore rules are in firestore.rules. Basically you have to be logged in, you can only touch your own data, the restaurant list is read only, and you can only rate a place you reserved.
 
-**If you change the rules**, edit `firestore.rules`, then copy the whole file into Firebase console > Firestore Database > Rules and click Publish. Changing the file alone doesn't do anything. It can take about a minute to apply.
+If you change firestore.rules you also have to paste it in the Firebase console (Firestore > Rules) and publish, editing the file alone doesn't do anything.
 
-### The restaurant list
-The 10 restaurants and their menus are already uploaded to Firestore. `CatalogSeeder` has the same data, and in debug builds it uploads it only if the `restaurants` collection is empty. The rules only let the admin account write there, so for everyone else it just does nothing.
+## Restaurant list
+The restaurants are already in Firestore. CatalogSeeder has the same data and only uploads it if the restaurants collection is empty, and only the admin account can do that (ask Brent). To change a restaurant just edit it in the Firebase console.
 
-To change a restaurant or dish, edit it in the Firebase console (Firestore Database > Data > restaurants). If you want to re-upload from `CatalogSeeder`, delete the `restaurants` collection and open the app while logged in as the admin account (ask Brent for it).
-
-### Firebase console
-Ask Brent to add your Google account to the Firebase project if you need to see the data, the users or the rules.
-
-### Common problems
-- **Build fails about `google-services.json`**: pull the latest `main`, the file should be in `app/`.
-- **"No internet connection" toasts**: check the emulator / phone has internet.
-- **"You don't have access to that"**: the rules blocked something. Usually it's writing a field the rules don't allow, a wrong type (ex. a String where it should be a number), or the rules in the console are older than `firestore.rules`.
-- **Restaurant list is empty**: the `restaurants` collection is missing in Firestore, see "The restaurant list" above.
+## If something's wrong
+- "No internet connection" - check the emulator has internet
+- "You don't have access to that" - the rules blocked it, check firestore.rules matches what's published in the console
+- empty restaurant list - the restaurants collection is missing in Firestore
+- "open now" looks wrong on the emulator - set the emulator's timezone to Manila
