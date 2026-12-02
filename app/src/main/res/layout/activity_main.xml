@@ -65,6 +65,17 @@
             android:hint="Password"
             android:inputType="textPassword" />
 
+        <TextView
+            android:id="@+id/forgotPasswordTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:padding="4dp"
+            android:text="Forgot password?"
+            android:textColor="@color/primary_orange"
+            android:textSize="13sp" />
+
         <Button
             android:id="@+id/loginBtn"
             android:layout_width="match_parent"

@@ -2,9 +2,11 @@ package com.group2.mc02;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -18,6 +20,7 @@ public class MainActivity extends AppCompatActivity {
     // Declare UI Widgets
     EditText UserNameEt, PasswordEt;
     Button LoginBtn, RegisterBtn;
+    TextView ForgotPasswordTv;
 
     UserDAO userDAO;
 
@@ -40,6 +43,7 @@ public class MainActivity extends AppCompatActivity {
         PasswordEt = findViewById(R.id.passwordEt);
         LoginBtn = findViewById(R.id.loginBtn);
         RegisterBtn = findViewById(R.id.registerBtn);
+        ForgotPasswordTv = findViewById(R.id.forgotPasswordTv);
 
         // Declare Button Click
         LoginBtn.setOnClickListener(new View.OnClickListener() {
@@ -84,6 +88,38 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent i = new Intent(MainActivity.this, RegisterActivity.class);
                 startActivity(i);
+            }
+        });
+
+        // Uses the email typed in the email box
+        ForgotPasswordTv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String email = UserNameEt.getText().toString().trim();
+
+                if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                    Toast.makeText(MainActivity.this,
+                            "Type your email above first, then tap Forgot password",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                ForgotPasswordTv.setEnabled(false);
+                userDAO.sendPasswordReset(email, new DataCallback<Void>() {
+                    @Override
+                    public void onSuccess(Void result) {
+                        ForgotPasswordTv.setEnabled(true);
+                        Toast.makeText(MainActivity.this,
+                                "If that email has an account, we sent a link to reset the password",
+                                Toast.LENGTH_LONG).show();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        ForgotPasswordTv.setEnabled(true);
+                        Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
         });
 
