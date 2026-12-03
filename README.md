@@ -61,3 +61,5 @@ The restaurants are already in Firestore. CatalogSeeder has the same data and on
 - "You don't have access to that" - the rules blocked it, check firestore.rules matches what's published in the console
 - empty restaurant list - the restaurants collection is missing in Firestore
 - "open now" looks wrong on the emulator - set the emulator's timezone to Manila
+
+The full dev docs (code overview, Firestore structure, rules) are in docs/DEVELOPER_DOCS.md.
